@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Обучение в Китае">
+  <rect width="64" height="64" rx="14" fill="#0F2537"/>
+  <path d="M14 26 32 17l18 9-18 9z" fill="none" stroke="#B8904B" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M21 30v9c0 3 5.5 6 11 6s11-3 11-6v-9" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M50 26v11" stroke="#B8904B" stroke-width="3.2" stroke-linecap="round"/>
+</svg>

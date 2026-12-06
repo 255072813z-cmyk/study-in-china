@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Страница не найдена — Обучение в Китае</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0F2537">
+<!-- Стили встроены: страница 404 может открываться по любому адресу, где относительные пути к css/ не работают -->
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;font-size:1rem;line-height:1.65;color:#232B33;background:#F6F5F1}
+  main{max-width:720px;margin:0 auto;padding:64px 20px}
+  h1{font-family:Georgia,"PT Serif","Times New Roman",serif;color:#0F2537;font-weight:600;font-size:clamp(1.7rem,1.2rem + 2vw,2.4rem);line-height:1.25;margin:0 0 .5em}
+  .code{color:#7A5C28;font-weight:700;letter-spacing:.08em;font-size:.85rem;text-transform:uppercase}
+  p{margin:0 0 1em} .muted{color:#5A6570}
+  ul{list-style:none;padding:0;margin:24px 0;display:grid;gap:8px}
+  a{color:#1B3A57}
+  .btn{display:inline-flex;align-items:center;min-height:48px;padding:10px 20px;border-radius:8px;background:#0F2537;color:#fff;text-decoration:none;font-weight:600}
+  .list a{display:flex;align-items:center;min-height:44px;padding:0 14px;background:#fff;border:1px solid #E2DED3;border-radius:8px;text-decoration:none;color:#0F2537}
+  :focus-visible{outline:3px solid #1B3A57;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <p class="code">Ошибка 404</p>
+  <h1>Такой страницы нет</h1>
+  <p class="muted">Возможно, ссылка устарела или в адресе опечатка. Вот основные разделы сайта:</p>
+  <p><a class="btn" href="index.html" data-href="index.html">На главную</a></p>
+  <ul class="list">
+    <li><a href="for-parents.html" data-href="for-parents.html">Гид для родителей</a></li>
+    <li><a href="universities.html" data-href="universities.html">Университеты и подбор</a></li>
+    <li><a href="fees.html" data-href="fees.html">Расходы и стипендии</a></li>
+    <li><a href="faq.html" data-href="faq.html">Вопросы и ответы</a></li>
+    <li><a href="contact.html" data-href="contact.html">Контакты</a></li>
+  </ul>
+  <p class="muted">Адрес сайта: https://255072813z-cmyk.github.io/study-in-china/</p>
+</main>
+<script>
+  // Ссылки ведут в корень сайта, на какой бы глубине ни открылась эта страница
+  (function () {
+    var p = location.pathname, key = "/study-in-china/", i = p.indexOf(key);
+    var base = i >= 0 ? p.slice(0, i + key.length) : "/";
+    var links = document.querySelectorAll("a[data-href]");
+    for (var n = 0; n < links.length; n++) links[n].setAttribute("href", base + links[n].getAttribute("data-href"));
+  })();
+</script>
+</body>
+</html>

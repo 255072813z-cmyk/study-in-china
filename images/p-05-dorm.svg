@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" role="img" aria-label="P-05: место для реальной фотографии — Комната в общежитии">
+  <!-- P-05 · Комната в общежитии · страница: Родителям. Заменить реальной фотографией того же соотношения сторон (1200×900). Не использовать сгенерированные ИИ изображения. -->
+  <rect width="1200" height="900" fill="#E9E6DD"/>
+  <rect x="24" y="24" width="1152" height="852" rx="18" fill="none" stroke="#CFC9BA" stroke-width="3" stroke-dasharray="14 12"/>
+  <g transform="translate(600 360)" fill="none" stroke="#9AA3AB" stroke-width="8" stroke-linejoin="round">
+    <rect x="-90" y="-60" width="180" height="130" rx="16"/>
+    <circle cx="0" cy="5" r="34"/>
+    <path d="M-40 -60l14-24h52l14 24"/>
+  </g>
+  <text x="600" y="510" text-anchor="middle" font-family="Georgia, 'PT Serif', serif" font-size="56" font-weight="600" fill="#0F2537">P-05</text>
+  <text x="600" y="570" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="38" fill="#232B33">Комната в общежитии</text>
+  <text x="600" y="625" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="30" fill="#5A6570">Место для реальной фотографии</text>
+</svg>
