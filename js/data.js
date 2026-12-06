@@ -52,10 +52,31 @@ window.SITE_DATA = {
     3: "высокий"
   },
 
+  /* ---------------- Фотографии ----------------
+     Свободно лицензированные снимки из Wikimedia Commons — НЕ наши фотографии и НЕ наши студенты.
+     Автор, лицензия и ссылка на источник показываются в подписи к каждому фото; файлы уменьшены и кадрированы.
+     Файлы лежат в images/photos/: «имя-ширина.jpg» для каждой ширины из sizes.
+     Чтобы заменить фото своим: положите файлы с теми же именами и поправьте author / license / source. */
+  photos: {
+    "pku-boya": { alt: "Пагода Боя на берегу озера Вэйминху в кампусе Пекинского университета", author: "維基小霸王", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/", source: "https://commons.wikimedia.org/wiki/File:%E5%8D%9A%E9%9B%85%E5%A1%94_20220430_134512.jpg", sizes: [[800, 600], [1600, 1200], [1920, 1440]] },
+    "pku-lake": { alt: "Озеро Вэйминху и пагода Боя, кампус Пекинского университета", author: "endeneon", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/", source: "https://commons.wikimedia.org/wiki/File:Weiming_lake_peking_university.jpg", sizes: [[800, 600], [1600, 1200]] },
+    "tsinghua-gate": { alt: "Исторические ворота в кампусе Университета Цинхуа", author: "denn", license: "CC BY-SA 2.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/2.0/", source: "https://commons.wikimedia.org/wiki/File:TsinghuaUniversitypic2.jpg", sizes: [[800, 600], [1600, 1200]] },
+    "zju-huajiachi": { alt: "Корпус «Миньчжу» в кампусе Хуацзячи Чжэцзянского университета, Ханчжоу", author: "猫猫的日记本", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/", source: "https://commons.wikimedia.org/wiki/File:The_Democratic_Building_in_Zhejiang_University_Huajiachi_Campus_04_2017-10.jpg", sizes: [[800, 532], [1600, 1063]] },
+    "fudan-gate": { alt: "Ворота кампуса Цзянвань Фуданьского университета, Шанхай", author: "MNXANL", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/", source: "https://commons.wikimedia.org/wiki/File:201704_Gate_of_Fudan_University_Jiangwan_Campus.jpg", sizes: [[800, 532], [1600, 1063]] },
+    "sjtu-library": { alt: "Старая библиотека Шанхайского университета Цзяотун", author: "Nrwt1999", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/", source: "https://commons.wikimedia.org/wiki/File:Old_library_of_Shanghai_Jiao_Tong_University.jpg", sizes: [[800, 600], [1600, 1200]] },
+    "nju-north": { alt: "Северный корпус в кампусе Гулоу Нанкинского университета", author: "猫猫的日记本", license: "CC BY-SA 3.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/", source: "https://commons.wikimedia.org/wiki/File:Nanjing_University_Gulou_Campus_2010-11.jpg", sizes: [[800, 600], [1560, 1170]], modified: "кадрировано" },
+    "xjtu-gate": { alt: "Главные ворота Сианьского университета Цзяотун", author: "Peter Potrowl", license: "CC BY 3.0", licenseUrl: "https://creativecommons.org/licenses/by/3.0/", source: "https://commons.wikimedia.org/wiki/File:Xi%27an_Jiaotong_University_1.jpg", sizes: [[800, 600], [1280, 960]] },
+    "lzu-gate": { alt: "Ворота Ланьчжоуского университета", author: "Chen Zhao", license: "CC BY 2.0", licenseUrl: "https://creativecommons.org/licenses/by/2.0/", source: "https://commons.wikimedia.org/wiki/File:Lanzhou_University.jpg", sizes: [[800, 600], [1600, 1200]] },
+    "blcu-gate": { alt: "Восточные ворота Пекинского университета языка и культуры", author: "N509FZ", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/", source: "https://commons.wikimedia.org/wiki/File:East_gate_of_BLCU_(20230111154917).jpg", sizes: [[800, 533], [1600, 1067]] },
+    "beijing-cbd": { alt: "Деловой центр Пекина на закате", author: "N509FZ", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/", source: "https://commons.wikimedia.org/wiki/File:Skyline_of_Beijing_CBD_with_B-322H_approaching_(20211016172217).jpg", sizes: [[800, 533], [1600, 1067]] },
+    "xian-wall": { alt: "Крепостная стена Сианя с башнями", author: "xiquinhosilva", license: "CC BY 2.0", licenseUrl: "https://creativecommons.org/licenses/by/2.0/", source: "https://commons.wikimedia.org/wiki/File:City_wall_of_Xi%27an_51550-Xian_(27959363326).jpg", sizes: [[800, 530], [1600, 1060]] },
+    "shanghai-pudong": { alt: "Набережная Пудуна в Шанхае: телебашня «Восточная жемчужина» и Шанхайская башня", author: "Ermell", license: "CC0 1.0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/", source: "https://commons.wikimedia.org/wiki/File:Shanghai_skyline_waterfront_pudong_5166168_69_70.jpg", sizes: [[800, 600], [1600, 1200]] }
+  },
+
   /* ---------------- Университеты (первая подборка, 11) ---------------- */
   universities: [
     {
-      id: "pku", tier: "reach",
+      id: "pku", tier: "reach", photo: "pku-lake",
       nameZh: "北京大学", nameRu: "Пекинский университет",
       city: "beijing",
       type: "Государственный исследовательский университет, подчинён Министерству образования КНР",
@@ -68,7 +89,7 @@ window.SITE_DATA = {
       verify: { status: "PENDING", date: null }
     },
     {
-      id: "tsinghua", tier: "reach",
+      id: "tsinghua", tier: "reach", photo: "tsinghua-gate",
       nameZh: "清华大学", nameRu: "Университет Цинхуа",
       city: "beijing",
       type: "Государственный исследовательский университет, подчинён Министерству образования КНР",
@@ -81,7 +102,7 @@ window.SITE_DATA = {
       verify: { status: "PENDING", date: null }
     },
     {
-      id: "zju", tier: "reach",
+      id: "zju", tier: "reach", photo: "zju-huajiachi",
       nameZh: "浙江大学", nameRu: "Чжэцзянский университет",
       city: "hangzhou",
       type: "Государственный исследовательский университет, подчинён Министерству образования КНР",
@@ -94,7 +115,7 @@ window.SITE_DATA = {
       verify: { status: "PENDING", date: null }
     },
     {
-      id: "fudan", tier: "reach",
+      id: "fudan", tier: "reach", photo: "fudan-gate",
       nameZh: "复旦大学", nameRu: "Фуданьский университет",
       city: "shanghai",
       type: "Государственный исследовательский университет, подчинён Министерству образования КНР",
@@ -107,7 +128,7 @@ window.SITE_DATA = {
       verify: { status: "PENDING", date: null }
     },
     {
-      id: "sjtu", tier: "reach",
+      id: "sjtu", tier: "reach", photo: "sjtu-library",
       nameZh: "上海交通大学", nameRu: "Шанхайский университет Цзяотун (Шанхайский транспортный университет)",
       city: "shanghai",
       type: "Государственный исследовательский университет, подчинён Министерству образования КНР",
@@ -120,7 +141,7 @@ window.SITE_DATA = {
       verify: { status: "PENDING", date: null }
     },
     {
-      id: "nju", tier: "reach",
+      id: "nju", tier: "reach", photo: "nju-north",
       nameZh: "南京大学", nameRu: "Нанкинский университет",
       city: "nanjing",
       type: "Государственный исследовательский университет, подчинён Министерству образования КНР",
@@ -146,7 +167,7 @@ window.SITE_DATA = {
       verify: { status: "PENDING", date: null }
     },
     {
-      id: "xjtu", tier: "core",
+      id: "xjtu", tier: "core", photo: "xjtu-gate",
       nameZh: "西安交通大学", nameRu: "Сианьский университет Цзяотун (Сианьский транспортный университет)",
       city: "xian",
       type: "Государственный исследовательский университет, подчинён Министерству образования КНР",
@@ -160,7 +181,7 @@ window.SITE_DATA = {
       verify: { status: "PENDING", date: null }
     },
     {
-      id: "lzu", tier: "core",
+      id: "lzu", tier: "core", photo: "lzu-gate",
       nameZh: "兰州大学", nameRu: "Ланьчжоуский университет",
       city: "lanzhou",
       type: "Государственный исследовательский университет, подчинён Министерству образования КНР",
@@ -186,7 +207,7 @@ window.SITE_DATA = {
       verify: { status: "PENDING", date: null }
     },
     {
-      id: "blcu", tier: "transition",
+      id: "blcu", tier: "transition", photo: "blcu-gate",
       nameZh: "北京语言大学", nameRu: "Пекинский университет языка и культуры",
       city: "beijing",
       type: "Государственный университет, подчинён Министерству образования КНР; специализируется на преподавании китайского языка иностранцам",

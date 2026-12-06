@@ -50,11 +50,12 @@ function ok(name, pass, detail) { results.functional.push({ name, pass: !!pass, 
           if (r.height < min - 0.5) small.push((el.className || el.tagName) + " '" + (el.textContent || "").trim().slice(0, 30) + "' h=" + Math.round(r.height));
         });
         const bodyFont = parseFloat(getComputedStyle(document.body).fontSize);
-        const pFonts = [...document.querySelectorAll("main p:not(.small):not(.verify-line):not(.scroll-hint):not(.breadcrumbs):not(.hero-countries):not(.hero-note):not(.field-error):not(.code)")]
+        const pFonts = [...document.querySelectorAll("main p:not(.small):not(.verify-line):not(.scroll-hint):not(.breadcrumbs):not(.hero-countries):not(.hero-note):not(.field-error):not(.code):not(.credit)")]
           .filter((p) => p.offsetParent && !p.closest(".small"))
           .map((p) => parseFloat(getComputedStyle(p).fontSize)).filter((f) => f < 16);
         // Любой видимый текст < 16px, кроме подписей (бейджи, надзаголовки, крошки, кнопки и т. п.)
-        const LABELS = ".badge, .eyebrow, .breadcrumbs, .scroll-hint, .brand-sub, .site-footer h2, .btn, .chip, button, .visually-hidden, .wizard-progress-label, .field-error, .stage-num, .tier-label, .code";
+        // Подписи к фото с автором и лицензией — мелкий шрифт по смыслу (как сноска); описание фото — обычного размера
+        const LABELS = ".badge, .eyebrow, .breadcrumbs, .scroll-hint, .brand-sub, .site-footer h2, .btn, .chip, button, .visually-hidden, .wizard-progress-label, .field-error, .stage-num, .tier-label, .code, .credit, figcaption small, .step-tag";
         const tinyText = [];
         if (window.innerWidth < 900) {
           const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -486,8 +487,9 @@ function ok(name, pass, detail) { results.functional.push({ name, pass: !!pass, 
       const p = await c.newPage();
       await p.goto(BASE + l, { waitUntil: "load" });
       await p.waitForTimeout(400);
-      const top = await p.evaluate((id) => Math.round(document.getElementById(id).getBoundingClientRect().top), l.split("#")[1]);
-      if (Math.abs(top - 96) > 4) bad.push(l + " top=" + top);
+      // Ожидаемое место — отступ под шапкой из CSS (scroll-margin-top)
+      const pos = await p.evaluate((id) => { const el = document.getElementById(id); return { top: Math.round(el.getBoundingClientRect().top), want: parseFloat(getComputedStyle(el).scrollMarginTop) || 0 }; }, l.split("#")[1]);
+      if (Math.abs(pos.top - pos.want) > 4 || pos.want < 56) bad.push(l + " top=" + pos.top + " want=" + pos.want);
       await p.close();
     }
     ok("deep links: section lands just below the header", bad.length === 0, bad.join(" | "));
@@ -505,25 +507,11 @@ function ok(name, pass, detail) { results.functional.push({ name, pass: !!pass, 
     await c.close();
   }
 
-  // 6.3 Узкий экран (320px) и крупный шрифт в настройках браузера: ничего не обрезается
+  // 6.3 Узкий экран (320px) и крупный шрифт в настройках браузера: ничего не обрезается.
+  //     Все раскрывающиеся блоки (<details>) открыты: длинное слово в ответе FAQ не должно раздвигать страницу.
   {
-    const fit = () => {
-      const vw = document.documentElement.clientWidth, out = [];
-      if (document.documentElement.scrollWidth > vw + 1) out.push("scrollWidth " + document.documentElement.scrollWidth);
-      for (const el of document.body.querySelectorAll("*")) {
-        const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
-        if (!r.width || cs.visibility === "hidden" || el.closest("[hidden],.visually-hidden,.skip-link")) continue;
-        if (cs.position === "absolute" && (cs.clip !== "auto" || r.width <= 1)) continue; // скрыто намеренно (заголовки таблиц-карточек)
-        if (r.right > vw + 1 || r.left < -1) {
-          let inScroller = false;
-          for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) if (getComputedStyle(a).overflowX !== "visible") { inScroller = true; break; }
-          if (!inScroller) out.push(el.tagName.toLowerCase() + "." + String(el.className).split(" ")[0] + " → " + Math.round(r.right));
-        }
-        if ((cs.overflowX === "hidden" || cs.overflowX === "clip") && el !== document.body && el.scrollWidth > el.clientWidth + 2 && (el.textContent || "").trim()) out.push("clipped " + el.tagName.toLowerCase() + "." + String(el.className).split(" ")[0]);
-      }
-      return out.slice(0, 4);
-    };
-    for (const [w, fsz] of [[320, 16], [390, 24], [1280, 24]]) {
+    const { fit, header } = require("./layout-checks");
+    for (const [w, fsz] of [[320, 16], [390, 24], [1280, 24], [414, 32]]) {
       const c = await browser.newContext({ viewport: { width: w, height: 800 } });
       const p = await c.newPage();
       const cdp = await c.newCDPSession(p);
@@ -531,6 +519,7 @@ function ok(name, pass, detail) { results.functional.push({ name, pass: !!pass, 
       const bad = [];
       for (const pg of PAGES) {
         await p.goto(BASE + pg, { waitUntil: "load" });
+        await p.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; }));
         await p.waitForTimeout(120);
         const f = await p.evaluate(fit);
         if (f.length) bad.push(pg + ": " + f.join(", "));
@@ -540,6 +529,14 @@ function ok(name, pass, detail) { results.functional.push({ name, pass: !!pass, 
         await p.goto(BASE + "index.html");
         const t = await p.evaluate(() => ({ body: getComputedStyle(document.body).fontSize, menu: !!document.querySelector(".nav-toggle").offsetParent }));
         ok(`fit: text follows browser font setting (${w}px)`, parseFloat(t.body) >= fsz && t.menu, JSON.stringify(t));
+      }
+      // Шапка: на 320px — одна строка; при шрифте 200% — название целиком, язык и «Меню» строкой ниже.
+      // Название не рвётся посреди слова, ссылка «К основному содержанию» не выглядывает сверху.
+      if (w === 320 || w === 414) {
+        await p.goto(BASE + "index.html");
+        const hd = await p.evaluate(header);
+        const maxH = w === 320 ? 64 : 150;
+        ok(`header: ${w}px, font ${fsz}px — compact, name not split mid-word, skip link hidden`, hd.height <= maxH && !hd.broken.length && hd.skipHidden, JSON.stringify(hd));
       }
       await c.close();
     }
@@ -642,6 +639,58 @@ function ok(name, pass, detail) { results.functional.push({ name, pass: !!pass, 
     await p.goto(BASE + "cities.html", { waitUntil: "load" });
     const row = await p.evaluate(() => { const th = [...document.querySelectorAll(".city-matrix tbody th")].find((x) => /Транспорт в городе/.test(x.textContent)); return th ? [...th.parentNode.querySelectorAll("td")].filter((td) => td.textContent.trim()).length : 0; });
     ok("cities: transport row filled for every city", row >= 8, "cells=" + row);
+    await c.close();
+  }
+
+  // 6.9 Проверка адреса (защита от поддельных сайтов): на официальном адресе — зелёное «совпадает»,
+  //     на любом другом — красное предупреждение с официальным адресом. Оба имени сопоставлены локальному
+  //     серверу только внутри этого браузера (--host-resolver-rules), в сеть ничего не уходит.
+  {
+    const c0 = await browser.newContext();
+    const p0 = await c0.newPage();
+    await p0.goto(BASE + "index.html", { waitUntil: "load" });
+    const official = (await p0.evaluate(() => (document.querySelector("[data-site-url]") || {}).textContent || "")).trim().replace(/^https?:\/\//, "").replace(/\/+$/, "");
+    await c0.close();
+    const host = official.split("/")[0], path = official.slice(host.length);
+    if (host && path === "/study-in-china") {
+      const fake = "study-in-china-help.example";
+      const b2 = await chromium.launch({ args: [`--host-resolver-rules=MAP ${host} 127.0.0.1, MAP ${fake} 127.0.0.1`] });
+      const p = await b2.newPage({ viewport: VIEWPORTS.mobile });
+      const res = [];
+      for (const h of [host, fake]) for (const lang of ["", "en/", "zh/"]) for (const pg of ["index.html", "about.html"]) {
+        await p.goto(`http://${h}:8099${path}/${lang}${pg}`, { waitUntil: "load" });
+        res.push([h, lang + pg, await p.evaluate(() => { const el = document.querySelector('[data-render="address-check"]'); return el && !el.hidden ? el.className + " | " + el.textContent : "hidden"; })]);
+      }
+      await b2.close();
+      const atOfficial = res.filter((r) => r[0] === host), atFake = res.filter((r) => r[0] === fake);
+      ok("address check: official address → green «matches» (ru/en/zh)", atOfficial.every((r) => /check-result--ok/.test(r[2])), JSON.stringify(atOfficial));
+      ok("address check: other address → red warning naming the official one (ru/en/zh)", atFake.every((r) => /check-result--bad/.test(r[2]) && r[2].includes(official)), JSON.stringify(atFake));
+    } else console.log("address check skipped: official address is «" + official + "», the local server only serves /study-in-china/");
+  }
+
+  // 6.10 Проверка номера или аккаунта («О нас»): пока список пуст — честное «список не опубликован»;
+  //      со списком — свой номер находится в любом формате, чужой номер и похожий аккаунт — предупреждение.
+  {
+    const c = await browser.newContext({ viewport: VIEWPORTS.mobile });
+    const p = await c.newPage();
+    const check = async (value) => {
+      await p.fill("#cc-input", value);
+      await p.click(".channel-check-form button[type=submit]");
+      await p.waitForTimeout(80);
+      return p.evaluate(() => { const r = document.getElementById("cc-result"); return { cls: r.className, text: r.textContent.trim().slice(0, 90) }; });
+    };
+    await p.goto(BASE + "about.html", { waitUntil: "load" });
+    const empty = await check("+7 701 000 00 00");
+    ok("channel check: empty list → honest «not published yet», never «official»", /check-result--none/.test(empty.cls) && /не опубликован/.test(empty.text), JSON.stringify(empty));
+    // Тестовый список каналов подставляется только в этом браузере, сам config.js не меняется
+    await p.route("**/js/config.js", async (route) => {
+      const res = await route.fetch();
+      await route.fulfill({ response: res, body: (await res.text()) + '\nwindow.SITE_CONFIG.authenticity = { channels: [{ type: "whatsapp", value: "+7 701 123 45 67" }, { type: "telegram", value: "@study_test" }] };' });
+    });
+    await p.goto(BASE + "about.html", { waitUntil: "load" });
+    const r = { local: await check("8 701 123 45 67"), intl: await check("+7 (701) 123-45-67"), tg: await check("study_test"), other: await check("+7 701 999 99 99"), lookAlike: await check("@study_test1"), short: await check("12345") };
+    ok("channel check: listed number in any format and listed account → «official»", [r.local, r.intl, r.tg].every((x) => /check-result--ok/.test(x.cls)), JSON.stringify(r));
+    ok("channel check: other number or look-alike account → warning; short number → asks for the full number", /check-result--bad/.test(r.other.cls) && /check-result--bad/.test(r.lookAlike.cls) && /check-result--none/.test(r.short.cls), JSON.stringify(r));
     await c.close();
   }
 

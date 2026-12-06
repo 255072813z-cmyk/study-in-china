@@ -29,6 +29,10 @@
     var SCH = function (u) { return u.scholarships.map(function (k) { return (D.scholarshipTypes[k] || {}).name; }).filter(Boolean); };
     var cityName = function (u) { return (D.cities[u.city] || {}).nameRu || u.city; };
     var costLevel = function (u) { return (D.cities[u.city] || {}).costLevel || 2; };
+    /* Строка под названием: китайское название и город. На китайской версии название уже китайское — показываем только город */
+    var zhLine = function (u) {
+      return '<div class="uni-zh">' + (S.lang === "zh" ? "" : '<span lang="zh-Hans" translate="no">' + esc(u.nameZh) + "</span> · ") + esc(cityName(u)) + "</div>";
+    };
 
     /* ---------- Сравнение ---------- */
     var compare = S.store("compare") || [];
@@ -92,7 +96,7 @@
         return "<li><strong>" + esc(D.fieldLabels[k]) + ":</strong> " + esc(D.fieldLevelLabels[u.fields[k]]) + "</li>";
       }).join("");
       var rows = [
-        ["Название", '<span lang="zh" translate="no">' + esc(u.nameZh) + "</span><br>" + esc(u.nameRu) + '<br><span class="small muted">Русское написание — общепринятое; официальный вариант уточняется.</span>'],
+        ["Название", '<span lang="zh-Hans" translate="no">' + esc(u.nameZh) + "</span>" + (S.lang === "zh" ? "" : "<br>" + esc(u.nameRu)) + '<br><span class="small muted">Русское написание — общепринятое; официальный вариант уточняется.</span>'],
         ["Город", esc(cityName(u)) + (D.cities[u.city] && D.cities[u.city].inGuide ? ' · <a href="cities.html">о городе</a>' : "")],
         ["Тип университета", esc(u.type)],
         ["Сильные направления", esc(u.strengths.join(", ")) + '<br><span class="small muted">По открытым данным. Сильное направление университета не означает, что оно открыто для иностранцев.</span>'],
@@ -112,11 +116,14 @@
       if (u.fields.medicine !== "none") rows.push(["Медицина", '<div class="note note--warning" style="margin:0">' + esc(c.medicine) + "<br>Англоязычная программа по клинической медицине: " + esc(LANG.medEn[u.medEn]) + ".</div>"]);
       if (u.note) rows.push(["Дополнительно", esc(u.note)]);
       rows.push(["Официальный источник", '<a href="' + esc(u.site) + '">' + esc(u.site.replace(/^https?:\/\//, "")) + "</a>"]);
-      var html = '<p class="uni-meta">' + '<span class="badge badge--tier">' + esc(D.tierLabels[u.tier]) + "</span>" + S.statusBadge(u.verify.status) + "</p>" +
+      var pic = u.photo && S.photo(u.photo)
+        ? '<figure class="modal-photo">' + S.photoImg(u.photo, "(min-width: 48em) 680px, 92vw") + "<figcaption><small>" + S.photoCredit(u.photo) + "</small></figcaption></figure>"
+        : "";
+      var html = pic + '<p class="uni-meta">' + '<span class="badge badge--tier">' + esc(D.tierLabels[u.tier]) + "</span>" + S.statusBadge(u.verify.status) + "</p>" +
         '<dl class="dl-grid">' + rows.map(function (r) { return "<div><dt>" + r[0] + "</dt><dd>" + r[1] + "</dd></div>"; }).join("") + "</dl>" +
         S.verifyLine(u.verify) +
         '<div class="btn-row" style="margin-top:16px">' + compareToggle(u) +
-        '<a class="btn btn-secondary btn-small" href="quiz.html">Обсудить с консультантом</a></div>';
+        '<a class="btn btn-secondary btn-small" href="contact.html">Задать вопрос консультанту</a></div>';
       S.openModal(u.nameRu, html);
     }
 
@@ -127,14 +134,29 @@
         var list = unis.filter(function (u) { return u.tier === tier; });
         return '<div class="result-group"><h3>' + esc(D.tierLabels[tier]) + ' <span class="badge badge--soft">' + list.length + '</span></h3><p class="muted">' + esc(D.tierHints[tier]) + '</p><div class="grid grid-3">' +
           list.map(function (u) {
-            return '<article class="uni-card"><h4>' + esc(u.nameRu) + '</h4><div class="uni-zh" lang="zh" translate="no">' + esc(u.nameZh) + " · " + esc(cityName(u)) + "</div>" +
+            var hasPic = u.photo && S.photo(u.photo);
+            var pic = hasPic
+              ? '<div class="uni-card-photo">' + S.photoImg(u.photo, "(min-width: 60em) 340px, (min-width: 40em) 46vw, 92vw") + "</div>"
+              : '<div class="uni-card-photo uni-card-photo--none" aria-hidden="true"><span lang="zh" translate="no">' + esc(u.nameZh) + "</span></div>";
+            return '<article class="uni-card uni-card--photo" id="uni-' + esc(u.id) + '">' + pic + "<h4>" + esc(u.nameRu) + "</h4>" + zhLine(u) +
               '<p class="small" style="margin:0">' + esc(u.strengths.slice(0, 3).join(", ")) + "</p>" +
               '<div class="uni-meta">' + S.statusBadge(u.verify.status) + "</div>" +
-              '<div class="btn-row"><button type="button" class="btn btn-secondary btn-small" data-uni-detail="' + u.id + '">Подробнее</button>' + compareToggle(u) + "</div></article>";
+              '<div class="btn-row"><button type="button" class="btn btn-secondary btn-small" data-uni-detail="' + u.id + '">Подробнее</button>' + compareToggle(u) + "</div>" +
+              (hasPic ? '<p class="credit">' + S.photoCredit(u.photo) + "</p>" : '<p class="credit">Свободной фотографии этого кампуса пока нет.</p>') + "</article>";
           }).join("") + "</div></div>";
       }).join("");
     }
     syncCompare();
+    if (catalog) S.externalLinks(catalog);
+
+    /* Переход с главной по фотографии университета (#uni-pku): показываем карточку и открываем подробности.
+       При «Назад» и обновлении страницы окно не открывается повторно. */
+    var deep = /^#uni-([a-z]+)$/.exec(location.hash || "");
+    if (deep && byId[deep[1]] && S.navType() === "navigate") {
+      var card = document.getElementById("uni-" + deep[1]);
+      if (card) card.scrollIntoView();
+      openDetail(deep[1]);
+    }
 
     /* ---------- Мастер подбора ---------- */
     var wiz = $("#matcher-wizard");
@@ -286,9 +308,9 @@
         "Бюджет: " + ($('input[name=budget][value="' + a.budget + '"]', wiz).getAttribute("data-label")),
         "язык: " + ($('input[name=lang][value="' + a.lang + '"]', wiz).getAttribute("data-label")) + (a.scholarship ? ", нужна стипендия" : ""),
         "направление: " + ($('input[name=field][value="' + a.field + '"]', wiz).getAttribute("data-label"))
-      ].join("; ");
+      ].join(S.lang === "zh" ? "；" : "; ");
 
-      var html = '<h3 id="results-title" tabindex="-1">Ваша подборка</h3><p class="muted">' + esc(summary) + ".</p>" +
+      var html = '<h3 id="results-title" tabindex="-1">Ваша подборка</h3><p class="muted">' + esc(summary) + (S.lang === "zh" ? "。" : ".") + "</p>" +
         '<div class="note note--info"><span class="note-title">Как читать результат</span>Группы показывают уровень конкурса в университете, а не вероятность Вашего зачисления. ' +
         "Мы не знаем Ваших оценок, года окончания школы, языковых сертификатов и гражданства — поэтому <strong>каждый вариант требует индивидуальной оценки</strong>. Отметки: ✓ соответствует, ? требует проверки, ! есть риск.</div>" +
         '<div class="toolbar no-print" role="group" aria-label="Уточнить подборку">' +
@@ -307,7 +329,7 @@
         html += '<div class="result-group"><h3>' + esc(D.tierLabels[tier]) + ' <span class="badge badge--soft">' + list.length + '</span></h3><p class="muted small">' + esc(D.tierHints[tier]) + '</p><div class="grid grid-2">' +
           list.map(function (r) {
             var u = r.u;
-            return '<article class="uni-card"><h4>' + esc(u.nameRu) + '</h4><div class="uni-zh"><span lang="zh" translate="no">' + esc(u.nameZh) + "</span> · " + esc(cityName(u)) + "</div>" +
+            return '<article class="uni-card"><h4>' + esc(u.nameRu) + "</h4>" + zhLine(u) +
               critList(r.crit) +
               '<p class="small" style="margin:0"><strong>Чего не хватает для оценки:</strong> оценок и года окончания школы, языкового сертификата, гражданства и возраста (для стипендий).</p>' +
               '<p class="small" style="margin:0"><strong>Что уточняется:</strong> набор на программу в этом году, плата за обучение и проживание, языковые требования.</p>' +
@@ -325,7 +347,9 @@
       if (weak) {
         html += '<div class="note"><span class="note-title">Если условий пока недостаточно</span>Это не значит, что путь в Китай закрыт. Иногда разумнее потратить год на язык, документы или поиск стипендии. <a href="process.html#not-ready">Что можно сделать уже сейчас</a></div>';
       }
-      html += '<div class="btn-row no-print"><a class="btn btn-primary" href="quiz.html">Пройти подробную оценку (2 минуты)</a>' +
+      html += '<div class="note note--neutral no-print"><span class="note-title">Подборка — ещё не оценка</span>Она не учитывает Ваши оценки, языковые сертификаты и сроки. ' +
+        "Их собирает анкета — восемь вопросов, около двух минут. Бюджет и направление из подбора перенесутся в неё автоматически.</div>" +
+        '<div class="btn-row no-print"><a class="btn btn-primary" href="quiz.html">Продолжить в анкете</a>' +
         '<button type="button" class="btn btn-secondary" data-compare-open aria-disabled="true" disabled>Сравнить выбранные (<span data-compare-count>0</span>)</button>' +
         '<button type="button" class="btn btn-quiet" data-print="#results">Распечатать подборку</button>' +
         '<button type="button" class="btn btn-quiet" id="change-answers">Изменить ответы</button></div>';

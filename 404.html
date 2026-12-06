@@ -19,30 +19,52 @@
   .btn{display:inline-flex;align-items:center;min-height:48px;padding:10px 20px;border-radius:8px;background:#0F2537;color:#fff;text-decoration:none;font-weight:600}
   .list a{display:flex;align-items:center;min-height:44px;padding:0 14px;background:#fff;border:1px solid #E2DED3;border-radius:8px;text-decoration:none;color:#0F2537}
   :focus-visible{outline:3px solid #1B3A57;outline-offset:2px}
+  .langs{margin-top:32px}
+  .langs a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
+  html[lang^=zh] body{font-family:system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+  html[lang^=zh] h1{font-family:inherit;font-weight:700}
 </style>
 </head>
 <body>
 <main>
-  <p class="code">Ошибка 404</p>
-  <h1>Такой страницы нет</h1>
-  <p class="muted">Возможно, ссылка устарела или в адресе опечатка. Вот основные разделы сайта:</p>
-  <p><a class="btn" href="index.html" data-href="index.html">На главную</a></p>
+  <p class="code" data-t="code">Ошибка 404</p>
+  <h1 data-t="h1">Такой страницы нет</h1>
+  <p class="muted" data-t="lead">Возможно, ссылка устарела или в адресе опечатка. Вот основные разделы сайта:</p>
+  <p><a class="btn" href="index.html" data-href="index.html" data-t="home">На главную</a></p>
   <ul class="list">
-    <li><a href="for-parents.html" data-href="for-parents.html">Гид для родителей</a></li>
-    <li><a href="universities.html" data-href="universities.html">Университеты и подбор</a></li>
-    <li><a href="fees.html" data-href="fees.html">Расходы и стипендии</a></li>
-    <li><a href="faq.html" data-href="faq.html">Вопросы и ответы</a></li>
-    <li><a href="contact.html" data-href="contact.html">Контакты</a></li>
+    <li><a href="for-parents.html" data-href="for-parents.html" data-t="parents">Гид для родителей</a></li>
+    <li><a href="universities.html" data-href="universities.html" data-t="unis">Университеты и подбор</a></li>
+    <li><a href="fees.html" data-href="fees.html" data-t="fees">Расходы и стипендии</a></li>
+    <li><a href="faq.html" data-href="faq.html" data-t="faq">Вопросы и ответы</a></li>
+    <li><a href="contact.html" data-href="contact.html" data-t="contact">Контакты</a></li>
   </ul>
-  <p class="muted">Адрес сайта: https://255072813z-cmyk.github.io/study-in-china/</p>
+  <p class="muted"><span data-t="site">Адрес сайта:</span> https://255072813z-cmyk.github.io/study-in-china/</p>
+  <p class="langs"><a href="index.html" data-href="index.html" data-root lang="ru" translate="no">Русский</a> · <a href="en/index.html" data-href="en/index.html" data-root lang="en" translate="no">English</a> · <a href="zh/index.html" data-href="zh/index.html" data-root lang="zh-Hans" translate="no">中文</a></p>
 </main>
 <script>
-  // Ссылки ведут в корень сайта, на какой бы глубине ни открылась эта страница
+  // Ссылки ведут в корень сайта, на какой бы глубине ни открылась эта страница.
+  // GitHub Pages показывает этот файл для любого несуществующего адреса, поэтому язык берём из адреса: /en/… или /zh/…
   (function () {
     var p = location.pathname, key = "/study-in-china/", i = p.indexOf(key);
     var base = i >= 0 ? p.slice(0, i + key.length) : "/";
+    var rest = i >= 0 ? p.slice(i + key.length) : p.replace(/^\//, "");
+    var lang = /^(en|zh)(\/|$)/.test(rest) ? rest.slice(0, 2) : "ru";
+    var T = {
+      en: { html: "en", title: "Page not found — Study in China", code: "Error 404", h1: "This page doesn't exist", lead: "The link may be out of date, or there may be a typo in the address. Here are the main sections of the site:", home: "Go to the home page", parents: "Guide for parents", unis: "Universities and matching", fees: "Costs and scholarships", faq: "Questions and answers", contact: "Contact", site: "Site address:" },
+      zh: { html: "zh-Hans", title: "页面不存在 — 来华留学", code: "错误 404", h1: "没有找到这个页面", lead: "链接可能已过期，或地址输入有误。以下是网站的主要栏目：", home: "返回首页", parents: "家长指南", unis: "大学与选校", fees: "费用与奖学金", faq: "常见问题", contact: "联系我们", site: "网站地址：" }
+    }[lang];
+    if (T) {
+      document.documentElement.setAttribute("lang", T.html);
+      document.title = T.title;
+      var items = document.querySelectorAll("[data-t]");
+      for (var k = 0; k < items.length; k++) items[k].textContent = T[items[k].getAttribute("data-t")];
+    }
     var links = document.querySelectorAll("a[data-href]");
-    for (var n = 0; n < links.length; n++) links[n].setAttribute("href", base + links[n].getAttribute("data-href"));
+    for (var n = 0; n < links.length; n++) {
+      var prefix = T && !links[n].hasAttribute("data-root") ? lang + "/" : "";
+      links[n].setAttribute("href", base + prefix + links[n].getAttribute("data-href"));
+      if (links[n].hasAttribute("data-root") && links[n].getAttribute("lang").slice(0, 2) === lang) links[n].setAttribute("aria-current", "true");
+    }
   })();
 </script>
 </body>

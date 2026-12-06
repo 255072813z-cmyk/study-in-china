@@ -5,13 +5,35 @@
 (function () {
   "use strict";
 
-  var CFG = window.SITE_CONFIG || {};
-  var DATA = window.SITE_DATA || {};
-  var PLACEHOLDER = "Требуется подтверждение";
+  /* ---------- Язык страницы ----------
+     Русская версия лежит в корне сайта, английская — в /en/, китайская — в /zh/.
+     Тексты этого файла для них переведены в js/en/ и js/zh/ (собираются командой node tools/i18n.mjs). */
+  var LANG = (function () {
+    var l = String(document.documentElement.getAttribute("lang") || "ru").toLowerCase();
+    return l.indexOf("zh") === 0 ? "zh" : l.indexOf("en") === 0 ? "en" : "ru";
+  })();
+  var LOCALE = { ru: "ru-RU", en: "en-GB", zh: "zh-CN" }[LANG];
+
+  /* Корень сайта — по адресу этого файла: картинки, которые подставляет скрипт, должны находиться и из /en/, и из /zh/ */
+  var ROOT = (function () {
+    var s = document.currentScript, src = s && s.src;
+    if (!src) {
+      var list = document.getElementsByTagName("script");
+      for (var i = list.length - 1; i >= 0; i--) if (/\/js\/(?:[a-z]{2}\/)?main\.js/.test(list[i].src)) { src = list[i].src; break; }
+    }
+    var m = /^(.*\/)js\/(?:[a-z]{2}\/)?main\.js(?:[?#].*)?$/.exec(src || "");
+    return m ? m[1] : "";
+  })();
 
   /* ---------- Утилиты ---------- */
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  /* Китайское название рядом с переведённым. На китайской версии переведённое название уже китайское — второй раз не показываем.
+     sep — разделитель после названия (по умолчанию название идёт после пробела, приглушённым). */
+  function zhName(zh, sep) {
+    if (LANG === "zh" || !zh) return "";
+    return sep ? '<span lang="zh-Hans" translate="no">' + esc(zh) + "</span>" + sep : ' <span class="muted" lang="zh-Hans" translate="no">' + esc(zh) + "</span>";
+  }
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -26,6 +48,32 @@
     if (typeof v === "string") return v.trim() !== "";
     return true;
   }
+
+  /* Поле в config.js может быть строкой (одна на все языки сайта) или объектом { ru: "…", en: "…", zh: "…" }.
+     Если перевода на язык страницы нет, показывается русский текст: лучше показать сведения, чем спрятать их. */
+  function isLangObj(v) {
+    if (!v || typeof v !== "object" || Array.isArray(v)) return false;
+    var keys = Object.keys(v);
+    return keys.length > 0 && keys.every(function (k) { return k === "ru" || k === "en" || k === "zh"; });
+  }
+  function localize(o) {
+    if (Array.isArray(o)) return o.map(localize);
+    if (isLangObj(o)) {
+      var order = [LANG, "ru", "en", "zh"];
+      for (var i = 0; i < order.length; i++) if (filled(o[order[i]])) return o[order[i]];
+      return "";
+    }
+    if (o && typeof o === "object") {
+      var r = {};
+      Object.keys(o).forEach(function (k) { r[k] = localize(o[k]); });
+      return r;
+    }
+    return o;
+  }
+
+  var CFG = localize(window.SITE_CONFIG || {});
+  var DATA = window.SITE_DATA || {};
+  var PLACEHOLDER = "Требуется подтверждение";
   function placeholder(text) {
     return '<span class="placeholder-value">' + esc(text || PLACEHOLDER) + "</span>";
   }
@@ -38,7 +86,7 @@
     if (!iso) return "";
     var d = new Date(iso);
     if (isNaN(d)) return esc(iso);
-    return d.toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric" });
+    return d.toLocaleDateString(LOCALE, { day: "2-digit", month: "2-digit", year: "numeric" });
   }
   function statusBadge(status) {
     var label = (DATA.statusLabels || {})[status] || (DATA.statusLabels || {}).PENDING || "Информация уточняется";
@@ -183,19 +231,46 @@
   }
 
   /* ---------- Навигация ---------- */
+  function closeLangMenus(except) {
+    $$(".lang-switch[open]").forEach(function (d) { if (d !== except) d.open = false; });
+  }
   function initNav() {
-    var btn = $(".nav-toggle"), nav = $("#site-nav");
+    var btn = $(".nav-toggle"), nav = $("#site-nav"), header = $(".site-header");
     if (!btn || !nav) return;
-    btn.addEventListener("click", function () {
-      var open = btn.getAttribute("aria-expanded") === "true";
-      btn.setAttribute("aria-expanded", String(!open));
-      btn.textContent = open ? "Меню" : "Закрыть";
-      nav.classList.toggle("is-open", !open);
+    function setOpen(open) {
+      btn.setAttribute("aria-expanded", String(open));
+      btn.textContent = open ? "Закрыть" : "Меню";
+      nav.classList.toggle("is-open", open);
+      if (header) header.classList.toggle("menu-open", open);
+      if (open) closeLangMenus();
+    }
+    btn.addEventListener("click", function () { setOpen(btn.getAttribute("aria-expanded") !== "true"); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && nav.classList.contains("is-open") && !$(".lang-switch[open]")) { setOpen(false); btn.focus(); }
+    });
+  }
+
+  /* Переключатель языка: закрывается щелчком мимо и клавишей Esc.
+     Если открыт раздел страницы (#якорь), переходим к тому же разделу на другом языке: якоря во всех версиях одинаковые. */
+  function initLangSwitch() {
+    var all = $$(".lang-switch");
+    if (!all.length) return;
+    all.forEach(function (d) {
+      d.addEventListener("toggle", function () { if (d.open) closeLangMenus(d); });
+    });
+    document.addEventListener("click", function (e) {
+      all.forEach(function (d) { if (d.open && !d.contains(e.target)) d.open = false; });
+      var a = e.target.closest && e.target.closest("a[data-lang]");
+      if (a && location.hash && a.getAttribute("href").indexOf("#") === -1) a.setAttribute("href", a.getAttribute("href") + location.hash);
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && nav.classList.contains("is-open")) {
-        nav.classList.remove("is-open"); btn.setAttribute("aria-expanded", "false"); btn.textContent = "Меню"; btn.focus();
-      }
+      if (e.key !== "Escape") return;
+      all.forEach(function (d) {
+        if (!d.open) return;
+        d.open = false;
+        var s = $("summary", d);
+        if (s) s.focus();
+      });
     });
   }
 
@@ -213,6 +288,8 @@
       else if (f === false) el.innerHTML = "Первичная консультация платная. " + cfgHtml("consultation.priceNote", "Стоимость уточняется");
     });
     $$("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
+    var addr = siteAddress();
+    $$("[data-site-url]").forEach(function (el) { if (addr) el.textContent = addr; });
   }
 
   function contactLinks() {
@@ -222,6 +299,67 @@
     if (filled(c.phone)) list.push({ key: "phone", label: "Позвонить: " + c.phone, href: "tel:" + String(c.phone).replace(/[^\d+]/g, "") });
     if (filled(c.email)) list.push({ key: "email", label: "Написать на e-mail", href: "mailto:" + c.email });
     return list;
+  }
+
+  /* ---------- Фотографии ----------
+     Все фотографии на сайте — со свободными лицензиями (Wikimedia Commons); авторы и лицензии — в data.js → photos.
+     Подпись с автором и лицензией — условие лицензии: её нельзя убирать. */
+  function photo(key) { return (DATA.photos || {})[key] || null; }
+  function photoSrc(key, w) { return ROOT + "images/photos/" + key + "-" + w + ".jpg"; }
+  function photoImg(key, sizes, decorative) {
+    var p = photo(key);
+    if (!p || !p.sizes || !p.sizes.length) return "";
+    var first = p.sizes[0];
+    return '<img src="' + esc(photoSrc(key, first[0])) + '" srcset="' +
+      p.sizes.map(function (s) { return esc(photoSrc(key, s[0])) + " " + s[0] + "w"; }).join(", ") +
+      '" sizes="' + esc(sizes || "100vw") + '" width="' + first[0] + '" height="' + first[1] + '" alt="' + (decorative ? "" : esc(p.alt)) + '" loading="lazy" decoding="async">';
+  }
+  function photoCredit(key) {
+    var p = photo(key);
+    if (!p) return "";
+    var author = /[㐀-鿿]/.test(p.author) ? '<span lang="zh" translate="no">' + esc(p.author) + "</span>" : esc(p.author);
+    return "Фото: " + author + (p.modified ? " (" + esc(p.modified) + ")" : "") +
+      ', <a href="' + esc(p.licenseUrl) + '">' + esc(p.license) + '</a>, <a href="' + esc(p.source) + '">Wikimedia Commons</a>';
+  }
+
+  /* ---------- Официальный адрес и каналы связи (защита от подделок) ---------- */
+  function siteAddress() {
+    return String(CFG.siteUrl || "").trim().replace(/^https?:\/\//i, "").replace(/\/+$/, "");
+  }
+  var CHANNEL_LABELS = { whatsapp: "WhatsApp", telegram: "Telegram", wechat: "WeChat", phone: "Телефон", email: "E-mail", instagram: "Instagram", site: "Сайт", other: "Канал связи" };
+  function officialChannels() {
+    var c = CFG.contacts || {}, list = [];
+    if (filled(c.whatsapp)) list.push({ type: "whatsapp", value: c.whatsapp });
+    if (filled(c.telegram)) list.push({ type: "telegram", value: "@" + String(c.telegram).replace(/^@/, "") });
+    if (filled(c.wechat)) list.push({ type: "wechat", value: c.wechat });
+    if (filled(c.phone)) list.push({ type: "phone", value: c.phone });
+    if (filled(c.emergencyLine)) list.push({ type: "phone", value: c.emergencyLine, owner: "Срочная линия для студентов" });
+    if (filled(c.email)) list.push({ type: "email", value: c.email });
+    (get(CFG, "authenticity.channels") || []).forEach(function (ch) {
+      if (ch && filled(ch.value)) list.push({ type: ch.type || "other", value: String(ch.value), owner: ch.owner || "" });
+    });
+    return list;
+  }
+  function digitsOf(s) { return String(s).replace(/\D/g, ""); }
+  function handleOf(s) {
+    return String(s).trim().toLowerCase()
+      .replace(/^https?:\/\//, "").replace(/^(www\.)?(t\.me|telegram\.me|wa\.me|instagram\.com)\//, "")
+      .replace(/^@/, "").replace(/[\/?#].*$/, "");
+  }
+  /* Номер сравнивается строго. С «+» или «00» — целиком, с кодом страны.
+     Без кода — по концу номера (не короче 8 цифр), с учётом «8» или «0» в начале местного формата. */
+  function sameChannel(input, ch) {
+    var raw = String(input).trim();
+    if (/^[\s()+\-.\d]+$/.test(raw)) {
+      var a = digitsOf(raw), b = digitsOf(ch.value);
+      if (a.length < 8 || b.length < 8 || !/^[\s()+\-.\d]+$/.test(String(ch.value).trim())) return false;
+      if (/^(\+|00)/.test(raw)) return a.replace(/^00/, "") === b;
+      return [a, /^[08]/.test(a) ? a.slice(1) : null].some(function (c) {
+        return c && c.length >= 8 && b.slice(-c.length) === c;
+      });
+    }
+    var h = handleOf(raw);
+    return h !== "" && h === handleOf(ch.value);
   }
 
   /* ---------- Рендеры по data-render ---------- */
@@ -318,6 +456,130 @@
     el.innerHTML = '<div class="grid grid-2">' + cases.map(function (c) {
       return '<article class="card"><h3>' + esc(c.title) + '</h3><p class="small muted">' + esc([c.year, c.country, c.program].filter(filled).join(" · ")) + "</p><p>" + esc(c.text) + "</p></article>";
     }).join("") + "</div>";
+  };
+
+  /* --- Главная: сведения об организации (только заполненные; пустые не показываем как «факты») --- */
+  renderers["profile-facts"] = function (el) {
+    var rows = [
+      ["Юридическое лицо", "company.legalName"],
+      ["Год основания", "company.foundedYear"],
+      ["Опыт по направлению «учёба в Китае»", "company.yearsOfService"],
+      ["Офис", "company.officeCity"],
+      ["Сотрудники в Китае", "company.chinaPresence"],
+      ["Языки консультаций", "consultation.languages"]
+    ].filter(function (r) { return filled(get(CFG, r[1])); });
+    if (!rows.length) {
+      el.innerHTML = '<div class="note note--neutral"><span class="note-title">Реквизиты организации появятся здесь после проверки документов</span>' +
+        "<p>" + statusBadge("CLIENT_INPUT") + "</p><p>Юридическое лицо, год основания и адрес офиса мы публикуем только вместе с подтверждающими документами. " +
+        'До любой оплаты попросите консультанта показать их — это обычная просьба, и на неё должны спокойно ответить. <a href="about.html#entity">Что именно проверить</a></p></div>';
+      return;
+    }
+    el.innerHTML = '<dl class="kv">' + rows.map(function (r) {
+      return "<div><dt>" + esc(r[0]) + "</dt><dd>" + cfgHtml(r[1]) + "</dd></div>";
+    }).join("") + '</dl><p style="margin-top:14px"><a class="link-arrow" href="about.html#entity">Все реквизиты и как их проверить</a></p>';
+  };
+
+  /* --- Этапы истории организации (config.js → about.milestones). Пусто — блок не показывается --- */
+  renderers["milestones"] = function (el) {
+    var list = (get(CFG, "about.milestones") || []).filter(function (m) { return m && filled(m.year) && filled(m.text); });
+    if (!list.length) { el.hidden = true; return; }
+    el.hidden = false;
+    el.innerHTML = '<ol class="timeline">' + list.map(function (m) {
+      return '<li><span class="timeline-year">' + esc(m.year) + "</span>" + esc(m.text) + "</li>";
+    }).join("") + "</ol>";
+  };
+
+  /* --- Университеты с фотографиями: полка на главной --- */
+  renderers["uni-shelf"] = function (el) {
+    var limit = parseInt(el.getAttribute("data-limit"), 10) || 99;
+    var hx = el.getAttribute("data-heading") === "h4" ? "h4" : "h3";
+    var list = (DATA.universities || []).filter(function (u) { return u.photo && photo(u.photo); }).slice(0, limit);
+    if (!list.length) return;
+    el.innerHTML = '<ul class="shelf">' + list.map(function (u) {
+      var city = (DATA.cities || {})[u.city] || {};
+      return '<li class="tile-photo">' + photoImg(u.photo, "(min-width: 60em) 340px, (min-width: 40em) 46vw, 78vw", true) +
+        '<div class="tile-photo-body"><' + hx + '><a class="tile-link" href="universities.html#uni-' + esc(u.id) + '">' + esc(u.nameRu) + "</a></" + hx + ">" +
+        '<p class="zh">' + zhName(u.nameZh, " · ") + esc(city.nameRu || "") + "</p>" +
+        "<p>" + esc(u.strengths.slice(0, 3).join(", ")) + "</p>" +
+        '<p class="credit">' + photoCredit(u.photo) + "</p></div></li>";
+    }).join("") + "</ul>";
+    externalLinks(el);
+  };
+
+  /* --- «О нас»: откуда фотографии на сайте --- */
+  renderers["photo-credits"] = function (el) {
+    var p = DATA.photos || {};
+    el.innerHTML = '<ul class="credits-list">' + Object.keys(p).map(function (k) {
+      return "<li><strong>" + esc(p[k].alt) + "</strong><br>" + photoCredit(k) + "</li>";
+    }).join("") + "</ul>";
+    externalLinks(el);
+  };
+
+  /* --- Официальный адрес сайта: совпадает ли он с адресом открытой страницы --- */
+  renderers["address-check"] = function (el) {
+    var official = siteAddress();
+    var local = location.protocol === "file:" || /^(localhost|127\.0\.0\.1|\[::1\])?$/.test(location.hostname);
+    if (!official || local) { el.hidden = true; return; }
+    var host = official.split("/")[0].toLowerCase(), path = official.slice(host.length).replace(/\/+$/, "");
+    var hereHost = location.hostname.toLowerCase().replace(/^www\./, "");
+    var samePath = !path || location.pathname === path || location.pathname.indexOf(path + "/") === 0;
+    var ok = hereHost === host.replace(/^www\./, "") && samePath;
+    el.hidden = false;
+    el.className = "check-result " + (ok ? "check-result--ok" : "check-result--bad");
+    el.innerHTML = ok
+      ? "<p><strong>Адрес этой страницы совпадает с официальным.</strong></p>"
+      : "<p><strong>Адрес этой страницы отличается от официального.</strong></p><p>Сейчас открыто: " + esc(location.hostname) +
+        ". Официальный адрес: " + esc(official) + ". Если Вы перешли по ссылке из сообщения, закройте страницу и наберите официальный адрес вручную. Не отправляйте документы и деньги, пока не проверите адрес.</p>";
+  };
+
+  /* --- Проверка номера или аккаунта: наш ли это канал --- */
+  renderers["channel-check"] = function (el) {
+    var list = officialChannels();
+    el.innerHTML = '<form class="channel-check-form" novalidate>' +
+      '<div class="field"><label for="cc-input">Номер, аккаунт или ID, с которого Вам написали<span class="field-hint">Например: +7 701 123 45 67, @name, WeChat ID или e-mail</span></label>' +
+      '<input type="text" id="cc-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>' +
+      '<button type="submit" class="btn btn-primary">Проверить</button></form>' +
+      '<div class="check-result" id="cc-result" role="status" aria-live="polite"></div>' +
+      '<p class="small muted" style="margin:14px 0 0">Проверка выполняется только в Вашем браузере: введённое никуда не отправляется.</p>' +
+      '<h4 class="channel-list-title">Официальные каналы</h4>' +
+      (list.length
+        ? '<ul class="channel-list">' + list.map(function (c) {
+            return "<li><span>" + esc(CHANNEL_LABELS[c.type] || CHANNEL_LABELS.other) + (c.owner ? " · " + esc(c.owner) : "") + "</span><strong>" + esc(c.value) + "</strong></li>";
+          }).join("") + "</ul>"
+        : '<p class="muted" style="margin:0">' + statusBadge("CLIENT_INPUT") + " Список официальных каналов будет опубликован здесь после подтверждения организацией.</p>");
+    var form = $(".channel-check-form", el), input = $("#cc-input", el), out = $("#cc-result", el);
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var v = input.value.trim();
+      out.className = "check-result";
+      if (!v) { input.focus(); out.innerHTML = ""; return; }
+      if (/^[\s()+\-.\d]+$/.test(v) && digitsOf(v).length < 8) {
+        out.className = "check-result check-result--none";
+        out.innerHTML = "<p><strong>Введите номер полностью — с кодом страны.</strong></p>";
+        return;
+      }
+      if (!list.length) {
+        out.className = "check-result check-result--none";
+        out.innerHTML = "<p><strong>Список официальных каналов ещё не опубликован, поэтому проверить канал здесь пока нельзя.</strong></p>" +
+          "<p>До его публикации не отправляйте деньги и документы, пока не увидите договор с реквизитами юридического лица и не сверите их с документом о регистрации.</p>";
+        return;
+      }
+      var hit = list.filter(function (c) { return sameChannel(v, c); })[0];
+      if (hit) {
+        var label = CHANNEL_LABELS[hit.type] || CHANNEL_LABELS.other;
+        var phone = hit.type === "phone" || hit.type === "whatsapp";
+        out.className = "check-result check-result--ok";
+        out.innerHTML = "<p><strong>Это наш официальный канал: " + esc(label) + " " + esc(hit.value) + ".</strong></p>" +
+          (phone
+            ? "<p>Номер на экране при звонке можно подделать. Если Вас просят об оплате, перезвоните сами по номеру из списка.</p>"
+            : "<p>Проверьте, что Вам написали именно в " + esc(label) + ": такое же имя в другом приложении может принадлежать кому угодно.</p>") +
+          "<p>Оплачивайте услуги только по реквизитам из подписанного договора.</p>";
+      } else {
+        out.className = "check-result check-result--bad";
+        out.innerHTML = "<p><strong>Этого номера или аккаунта нет в списке официальных каналов.</strong></p>" +
+          "<p>Не отправляйте через него деньги, документы и коды из СМС. Напишите нам по любому каналу из списка ниже и перешлите сообщение, которое Вы получили.</p>";
+      }
+    });
   };
 
   renderers["refund-terms"] = function (el) {
@@ -432,7 +694,7 @@
   renderers["cities-table"] = function (el) {
     var order = DATA.cityOrder || [];
     el.innerHTML = '<div class="city-matrix"><div class="table-wrap" tabindex="0" role="region" aria-label="Сравнение городов, таблица прокручивается по горизонтали"><table class="table-wide" style="min-width:1200px" data-no-stack><thead><tr><th scope="col">Критерий</th>' +
-      order.map(function (id) { return '<th scope="col">' + esc(DATA.cities[id].nameRu) + ' <span class="muted" lang="zh" translate="no">' + esc(DATA.cities[id].nameZh) + "</span></th>"; }).join("") +
+      order.map(function (id) { return '<th scope="col">' + esc(DATA.cities[id].nameRu) + zhName(DATA.cities[id].nameZh) + "</th>"; }).join("") +
       "</tr></thead><tbody>" +
       cityRows.map(function (r) {
         return '<tr><th scope="row">' + esc(r[1]) + "</th>" + order.map(function (id) { return "<td>" + cityValue(id, r[0]) + "</td>"; }).join("") + "</tr>";
@@ -440,7 +702,7 @@
       // На телефоне вместо широкой таблицы — карточка на каждый город
       '<div class="city-cards accordion">' + order.map(function (id) {
         var c = DATA.cities[id];
-        return '<details class="qa"><summary>' + esc(c.nameRu) + ' <span class="muted" lang="zh" translate="no">' + esc(c.nameZh) + '</span></summary><div class="qa-body"><dl class="kv">' +
+        return '<details class="qa"><summary>' + esc(c.nameRu) + zhName(c.nameZh) + '</summary><div class="qa-body"><dl class="kv">' +
           cityRows.map(function (r) { return "<div><dt>" + esc(r[1]) + "</dt><dd>" + cityValue(id, r[0]) + "</dd></div>"; }).join("") +
           "</dl></div></details>";
       }).join("") + "</div>" + verifyLine(DATA.citiesVerify);
@@ -546,7 +808,7 @@
       '<button type="button" class="btn btn-quiet btn-small" id="bc-reset">Очистить</button></div></form>';
 
     function num(v) { var n = parseFloat(String(v).replace(",", ".")); return isFinite(n) && n >= 0 ? n : 0; }
-    function fmt(n) { return Math.round(n).toLocaleString("ru-RU") + " USD"; }
+    function fmt(n) { return Math.round(n).toLocaleString(LOCALE) + " USD"; }
     var last = null;
     function calc() {
       var vals = {}, filledCount = 0, error = "";
@@ -710,15 +972,17 @@
     $$(".phrase-show").forEach(function (b) {
       var li = b.closest(".phrase");
       if (!li) return;
-      var zh = $(".phrase-zh", li).textContent, py = $(".phrase-py", li).textContent, ru = $(".phrase-ru", li).textContent;
+      var ruEl = $(".phrase-ru", li), meaningLang = ruEl.getAttribute("lang");
+      var zh = $(".phrase-zh", li).textContent, py = $(".phrase-py", li).textContent, ru = ruEl.textContent;
       b.hidden = false;
-      b.setAttribute("aria-label", "Крупно: " + ru);
+      /* На китайской версии значение фразы остаётся русским (lang="ru"), поэтому подпись кнопки — по самой китайской фразе */
+      b.setAttribute("aria-label", "Крупно: " + (meaningLang && LANG !== "ru" ? zh : ru));
       b.addEventListener("click", function () {
         var len = zh.replace(/[？，。！]/g, "").length;
         openModal("Покажите собеседнику",
           '<p class="phrase-large' + (len <= 4 ? " phrase-large--xl" : len <= 7 ? " phrase-large--l" : "") + '" lang="zh-Hans" translate="no">' + esc(zh) + "</p>" +
           '<p class="phrase-large-py" lang="zh-Latn-pinyin" translate="no">' + esc(py) + "</p>" +
-          "<p>" + esc(ru) + "</p>", "showcase");
+          "<p" + (meaningLang ? ' lang="' + esc(meaningLang) + '"' : "") + ">" + esc(ru) + "</p>", "showcase");
       });
     });
   }
@@ -785,7 +1049,8 @@
   }
   /* Этим блокам достаточно config.js. Остальным нужен data.js: если он не загрузился,
      блок не строится и показывает запасной текст. */
-  var CONFIG_ONLY = { "contact-buttons": 1, "company-table": 1, "services-list": 1, "proof-docs": 1, "cases": 1, "pickup-cities": 1, "service-fee": 1 };
+  var CONFIG_ONLY = { "contact-buttons": 1, "company-table": 1, "services-list": 1, "proof-docs": 1, "cases": 1, "pickup-cities": 1, "service-fee": 1,
+    "profile-facts": 1, "milestones": 1, "address-check": 1, "channel-check": 1 };
 
   /* Подсказка владельцу сайта: видна только при просмотре на своём компьютере (localhost или файл),
      если config.js или data.js не загрузились или в каком-то файле ошибка. Посетители её не видят. */
@@ -794,7 +1059,7 @@
     if (!local) return;
     var seen = {}, problems = [];
     (window.siteErrors || []).forEach(function (e) {
-      var m = /\/(js\/[\w.-]+\.js)/.exec(e.file || "");
+      var m = /\/(js\/(?:[a-z]{2}\/)?[\w.-]+\.js)/.exec(e.file || "");
       if (!m || seen[m[1] + (e.part || "")]) return;
       seen[m[1]] = seen[m[1] + (e.part || "")] = 1;
       problems.push(m[1] + "：" + (e.load ? "文件没有加载，请检查文件名和位置" : e.part ? "“" + e.part + "”部分出错（" + e.msg + "）" : "第 " + e.line + " 行附近出错（" + e.msg + "）"));
@@ -862,6 +1127,7 @@
     safe("flex gap", detectFlexGap);
     safe("уведомления", liveRegion);
     safe("меню", initNav);
+    safe("язык", initLangSwitch);
     safe("config.js", applyConfig);
     $$("[data-render]").forEach(function (el) {
       var name = el.getAttribute("data-render"), fn = renderers[name];
@@ -887,7 +1153,8 @@
     CFG: CFG, DATA: DATA, $: $, $$: $$, esc: esc, get: get, filled: filled, placeholder: placeholder,
     statusBadge: statusBadge, verifyLine: verifyLine, formatDate: formatDate, store: store,
     openModal: openModal, closeModal: closeModal, copyText: copyText, toast: toast, externalLinks: externalLinks,
-    inApp: IN_APP, openInBrowser: OPEN_IN_BROWSER
+    photo: photo, photoImg: photoImg, photoCredit: photoCredit, navType: navType,
+    lang: LANG, locale: LOCALE, root: ROOT, inApp: IN_APP, openInBrowser: OPEN_IN_BROWSER
   };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

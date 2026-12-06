@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <title>Знак подлинности: официальный сайт «Обучение в Китае»</title>
+  <defs>
+    <path id="top" d="M30,100 A70,70 0 0,1 170,100"/>
+    <path id="bottom" d="M18,100 A82,82 0 0,0 182,100"/>
+  </defs>
+  <circle cx="100" cy="100" r="99" fill="#0F2537"/>
+  <circle cx="100" cy="100" r="93" fill="none" stroke="#C9A15C" stroke-width="2"/>
+  <circle cx="100" cy="100" r="61" fill="none" stroke="#C9A15C" stroke-width="1.25"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', Arial, sans-serif" font-weight="700" fill="#C9A15C" text-anchor="middle">
+    <text font-size="13.5" letter-spacing="1.1"><textPath href="#top" startOffset="50%">ОФИЦИАЛЬНЫЙ САЙТ</textPath></text>
+    <text font-size="13.5" letter-spacing="1.8"><textPath href="#bottom" startOffset="50%">ОБУЧЕНИЕ В КИТАЕ</textPath></text>
+  </g>
+  <circle cx="23" cy="100" r="2.6" fill="#C9A15C"/>
+  <circle cx="177" cy="100" r="2.6" fill="#C9A15C"/>
+  <g transform="translate(100 97) scale(1.35) translate(-32 -31)">
+    <path d="M14 26 32 17l18 9-18 9z" fill="none" stroke="#C9A15C" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M21 30v9c0 3 5.5 6 11 6s11-3 11-6v-9" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M50 26v11" stroke="#C9A15C" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <circle cx="127" cy="125" r="13" fill="#C9A15C" stroke="#0F2537" stroke-width="2.5"/>
+  <path d="M121.2 125.4l4 4 7.6-8" fill="none" stroke="#0F2537" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

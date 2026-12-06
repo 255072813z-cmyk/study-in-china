@@ -33,17 +33,17 @@
       $$("option[data-grad]", form).forEach(function (o) {
         var k = +o.getAttribute("data-grad"), yr = g + k;
         o.value = k === 2 ? yr + "+" : String(yr);
-        o.textContent = "В " + yr + (k === 2 ? " году или позже" : " году");
+        o.textContent = (k === 2 ? "В {y} году или позже" : "В {y} году").replace("{y}", yr);
       });
       var autumn = m <= 6 ? y : y + 1, spring = m <= 1 ? y : y + 1;
-      var plan = { spring: [spring, 3, "Март"], autumn: [autumn, 9, "Сентябрь"], "autumn-next": [autumn + 1, 9, "Сентябрь"] };
+      var plan = { spring: [spring, 3, "Март {y}"], autumn: [autumn, 9, "Сентябрь {y}"], "autumn-next": [autumn + 1, 9, "Сентябрь {y}"] };
       var inputs = $$("input[data-intake]", form);
       inputs.forEach(function (inp) {
         var p = plan[inp.getAttribute("data-intake")];
         if (!p) return;
         inp.value = p[0] + "-" + (p[1] < 10 ? "0" : "") + p[1];
         var t = $(".option-title", inp.parentNode);
-        if (t) t.textContent = p[2] + " " + p[0];
+        if (t) t.textContent = p[2].replace("{y}", p[0]);
       });
       if (!inputs.length) return;
       var labels = inputs.map(function (inp) { return inp.parentNode; });
@@ -85,6 +85,21 @@
       else S.store(KEY_CONTACT, null);
     }
     restore(S.store(KEY));
+    /* Человек пришёл из подбора университетов: переносим бюджет и направление, чтобы не спрашивать дважды.
+       Только если анкету ещё не начинали — уже данные ответы не перезаписываем. */
+    if (!S.store(KEY)) {
+      var m = S.store("matcher") || {}, pre = {};
+      var majorMap = { business: "business", it: "it", engineering: "engineering", medicine: "medicine", humanities: "chinese", logistics: "logistics" };
+      if (m.budget) pre.budget = m.budget;
+      if (majorMap[m.field]) pre.major = majorMap[m.field];
+      if (m.budget === "scholarship") pre.scholarship = "critical";
+      else if (m.scholarship) pre.scholarship = "desired";
+      if (Object.keys(pre).length) {
+        restore(pre);
+        var preNote = document.getElementById("quiz-prefill-note");
+        if (preNote) preNote.hidden = false;
+      }
+    }
     var savedContacts = S.store(KEY_CONTACT);
     if (savedContacts) { restore(savedContacts); var rem = form.elements.remember; if (rem) rem.checked = true; }
 
