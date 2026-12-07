@@ -2,7 +2,7 @@
 const { chromium, devices } = require("playwright");
 const fs = require("fs");
 const BASE = "http://localhost:8099/study-in-china/";
-const PAGES = ["index.html", "for-parents.html", "about.html", "process.html", "universities.html", "cities.html", "fees.html", "life-in-china.html", "faq.html", "quiz.html", "contact.html", "404.html"];
+const PAGES = ["index.html", "why-china.html", "for-parents.html", "about.html", "process.html", "universities.html", "cities.html", "fees.html", "life-in-china.html", "faq.html", "quiz.html", "contact.html", "404.html"];
 const VIEWPORTS = { mobile: { width: 375, height: 812 }, tablet: { width: 768, height: 1024 }, desktop: { width: 1280, height: 900 } };
 const SHOTS = process.argv.includes("--shots");
 const OUT = require("path").join(__dirname, "out");
@@ -87,7 +87,8 @@ function ok(name, pass, detail) { results.functional.push({ name, pass: !!pass, 
       if (m.pSmall) problem(`${vpName} ${pg} paragraphs <16px: ${m.pSmall}`);
       if (m.tinyText.length) problem(`${vpName} ${pg} text <16px: ${m.tinyText.join(" ; ")}`);
       if (m.h1 !== 1) problem(`${pg} h1 count ${m.h1}`);
-      if (pg !== "404.html" && pg !== "quiz.html" && m.sections > 6) problem(`${pg} sections ${m.sections} > 6`);
+      // Не больше 6 разделов на странице; на главной по замыслу «шапка + 11 блоков» (по одному блоку на каждый вопрос родителей)
+      if (pg !== "404.html" && pg !== "quiz.html" && m.sections > (pg === "index.html" ? 9 : 6)) problem(`${pg} sections ${m.sections} > ${pg === "index.html" ? 9 : 6}`);
       if (m.noAlt) problem(`${pg} images without alt: ${m.noAlt}`);
       m.imgs.forEach((i) => { if (!i.ok) problem(`${pg} image not loaded ${i.src}`); });
       m.ext.forEach((e) => { if (e.target !== "_blank" || !/noopener/.test(e.rel) || !/noreferrer/.test(e.rel)) problem(`${pg} external link attrs ${e.href} ${e.target} ${e.rel}`); });
@@ -438,7 +439,7 @@ function ok(name, pass, detail) { results.functional.push({ name, pass: !!pass, 
   /* ---------- 4. Без JavaScript ---------- */
   const nojs = await browser.newContext({ javaScriptEnabled: false, viewport: VIEWPORTS.mobile });
   const pn = await nojs.newPage();
-  for (const pg of ["index.html", "for-parents.html", "about.html", "process.html", "fees.html"]) {
+  for (const pg of ["index.html", "why-china.html", "for-parents.html", "about.html", "process.html", "fees.html"]) {
     await pn.goto(BASE + pg);
     const st = await pn.evaluate(() => ({ h1: document.querySelector("h1").offsetParent !== null, nav: document.querySelector("#site-nav ul").offsetParent !== null, text: document.querySelector("main").innerText.length, overflow: document.documentElement.scrollWidth - window.innerWidth }));
     ok(`no-JS ${pg}: content & nav visible`, st.h1 && st.nav && st.text > 800 && st.overflow <= 0, JSON.stringify(st));
@@ -456,7 +457,7 @@ function ok(name, pass, detail) { results.functional.push({ name, pass: !!pass, 
   ok("404 status", resp.status() === 404);
   ok("404 links point to site root", (await p4.getAttribute("a.btn", "href")) === "/study-in-china/index.html");
   await p4.click("a.btn");
-  ok("404 link navigates home", /Учёба в университетах Китая/.test(await p4.textContent("h1")));
+  ok("404 link navigates home", /Хорошее образование для Вашего ребёнка/.test(await p4.textContent("h1")));
   await c404.close();
 
   /* ---------- 6. Совместимость и устойчивость ---------- */

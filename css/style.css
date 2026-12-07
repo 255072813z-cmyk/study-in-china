@@ -65,10 +65,10 @@ body {
 }
 /* Китайская версия и китайские фрагменты: китайские системные шрифты */
 html:lang(zh) body, [lang|="zh"] { font-family: var(--font-zh); }
-/* Китайские заголовки на широких экранах переносим только по знакам препинания, чтобы не разрывать слова вроде 清晰.
-   На телефонах так нельзя: длинные заголовки без запятых вылезли бы за край. */
-@media (min-width: 48em) {
-  html:lang(zh) main h1, html:lang(zh) main h2 { word-break: keep-all; overflow-wrap: anywhere; }
+/* Китайские заголовки переносим только по знакам препинания и по подсказкам <wbr> в самом тексте, чтобы не разрывать слова вроде 机会.
+   Сегмент длиннее строки браузер разорвёт сам (overflow-wrap: anywhere). Старым браузерам без этой возможности правило не применяется — заголовок не вылезет за край. */
+@supports (overflow-wrap: anywhere) {
+  html:lang(zh) main h1, html:lang(zh) main h2, html:lang(zh) main .block-sub h3, html:lang(zh) main .scenario h3 { word-break: keep-all; overflow-wrap: anywhere; }
 }
 html:lang(zh) body { line-height: 1.75; }
 
@@ -176,13 +176,16 @@ html:lang(zh) .brand-name { word-break: keep-all; }
 @media (min-width: 73.75em) {
   .header-inner { flex-wrap: nowrap; }
   .site-nav li.nav-home { display: none; }   /* на широком экране «Главная» = логотип */
+  /* В строке меню — главные темы родителя; «Города» и «Этапы» открываются из блоков главной, из «Следующего раздела» и из подвала,
+     а в меню телефона есть всегда. Двенадцать пунктов в одну строку не помещаются, а в две — выглядят беспорядочно. */
+  .site-nav li.nav-extra { display: none; }
   .site-nav ul { flex-wrap: nowrap; gap: 0; }
   .site-nav a { padding: 0 7px; font-size: .8125rem; white-space: nowrap; }
   .site-nav .lang-switch > summary { padding: 0 8px; font-size: .8125rem; }
   .lang-switch--bar, .header-actions { display: none; }
 }
-@media (min-width: 85em) { .site-nav a { padding: 0 9px; font-size: .875rem; } }
-@media (min-width: 73.75em) and (max-width: 84.9375em) { .brand-sub { display: none; } }
+@media (min-width: 85em) { .site-nav a { padding: 0 7px; font-size: .875rem; } }
+@media (min-width: 73.75em) { .brand-sub { display: none; } }   /* в строке меню подзаголовок не помещается; он есть на первом экране */
 
 /* Переключатель языка: <details> работает и без JavaScript */
 .lang-switch { position: relative; }
@@ -802,6 +805,187 @@ a.stat:hover .stat-more { text-decoration: underline; }
 .start-facts strong { display: block; margin-bottom: 4px; }
 .start-facts span { color: var(--muted); }
 
+/* =========================================================
+   Главная в порядке тревог родителя: первый экран и 11 коротких блоков.
+   Один блок — одна тема: заголовок-вопрос, 2–3 предложения, одна наглядная вещь и ссылка «подробнее».
+   Фон блоков чередуется (белый / светло-серый), воздуха много: плотный текст на главной не нужен.
+   ========================================================= */
+.block { padding: 4.25rem 0; }
+@media (min-width: 56.25em) { .block { padding: 7rem 0; } }
+.block-grid { display: grid; gap: 2rem; }
+@media (min-width: 60em) {
+  .block-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 4.5rem; align-items: center; }
+  .block-grid--flip { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+  .block-grid--flip > .block-head { order: 2; }
+}
+.block-grid > * { min-width: 0; }
+.block-head { max-width: 36rem; }
+.block-head h2 { font-size: 2rem; font-size: clamp(1.9rem, 1.35rem + 2.4vw, 3.125rem); line-height: 1.08; letter-spacing: -.022em; margin-bottom: .4em; }
+/* В двух колонках заголовок уже: не крупнее 2.6rem, чтобы не растягиваться на четыре строки */
+.block-grid .block-head h2 { font-size: clamp(1.9rem, 1.2rem + 2vw, 2.6rem); }
+.block-head p { font-size: 1.125rem; color: var(--muted); }
+@media (min-width: 56.25em) { .block-head p { font-size: 1.25rem; line-height: 1.5; } }
+.block-head--center { max-width: 48rem; margin: 0 auto 2.5rem; text-align: center; }
+.block-head--center p { margin-left: auto; margin-right: auto; max-width: 42rem; }
+.block-links { display: flex; flex-wrap: wrap; column-gap: 1.5rem; margin: .5rem 0 0; }
+/* Длинная ссылка переносится вместе со стрелкой, а не уносит её к правому краю */
+.block-links .link-arrow { display: inline-block; min-height: 44px; padding: 8px 0; }
+.block-links--center { justify-content: center; margin-top: 1.75rem; }
+.block-status { margin: 1.25rem 0 0; }
+.block-status--center { text-align: center; }
+.block-note { margin: 1.5rem 0 0; }
+/* Подзаголовок внутри блока: вторая мысль под той же секцией (например, «привыкнет ли» в блоке о безопасности) */
+.block-sub { max-width: 42rem; margin: 3rem auto 1.5rem; text-align: center; }
+@media (min-width: 56.25em) { .block-sub { margin-top: 4rem; } }
+.block-sub h3 { font-size: 1.5rem; line-height: 1.2; letter-spacing: -.015em; margin: 0 0 .4em; }
+.block-sub p { color: var(--muted); font-size: 1.0625rem; margin: 0 auto; }
+.block-photo { margin: 0; }
+.block-photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-lg); background: #E8E8ED; }
+.block-photo figcaption, .block-banner figcaption { font-size: 1rem; color: var(--muted); margin-top: 10px; }
+figcaption small a { color: inherit; }
+.block-banner { margin: 0 0 1.75rem; }
+.block-banner img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-lg); background: #E8E8ED; }
+@media (min-width: 48em) { .block-banner img { aspect-ratio: 21 / 9; } }
+.block-visual > * + * { margin-top: 14px; }
+.block-visual .block-status { margin-top: 18px; }
+.panel { background: var(--bg-alt); border-radius: var(--radius); padding: 18px 22px; }
+.section--alt .panel { background: #fff; }
+.panel > :last-child { margin-bottom: 0; }
+.panel .check-list li { padding-top: 2px; padding-bottom: 2px; }
+
+/* Плитки-доводы: значок, короткий заголовок, одна строка пояснения */
+.pillars { list-style: none; margin: 2.75rem 0 0; padding: 0; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.block-head--center + .pillars { margin-top: 0; }
+@media (min-width: 40em) { .pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 60em) {
+  .pillars { gap: 20px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pillars--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.pillars > li { margin: 0; background: var(--bg-alt); border-radius: var(--radius); padding: 22px 22px 20px; }
+.section--alt .pillars > li { background: #fff; }
+.pillars h3 { font-size: 1.1875rem; margin-bottom: .3em; }
+.pillars p { color: var(--muted); margin: 0; }
+.pillars .value-icon { margin-bottom: 14px; }
+@media (max-width: 39.9375em) {
+  .pillars > li { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 14px; padding: 16px 18px; align-items: start; }
+  .pillars .value-icon { grid-row: 1 / span 2; margin: 0; }
+}
+
+/* Три пути после учёбы: одна стартовая плашка и три карточки */
+.paths { display: block; }
+.paths-start { display: flex; align-items: center; gap: 16px; background: var(--navy); color: #fff; border-radius: var(--radius); padding: 18px 22px; }
+.paths-start .value-icon { background: rgba(255, 255, 255, .14); margin: 0; flex: none; }
+.paths-start strong { display: block; font-size: 1.1875rem; color: #fff; line-height: 1.25; }
+.paths-start span { color: #D5DEE8; }
+.paths-list { list-style: none; margin: 0; padding: 40px 0 0; display: grid; gap: 14px; position: relative; grid-template-columns: minmax(0, 1fr); }
+.paths-list::before { content: ""; position: absolute; left: calc(50% - 7px); top: 10px; width: 14px; height: 14px; border-right: 2px solid var(--line-strong); border-bottom: 2px solid var(--line-strong); transform: rotate(45deg); }
+@media (min-width: 48em) { .paths-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; } }
+.paths-list > li { margin: 0; background: #fff; border-radius: var(--radius); padding: 22px; }
+.paths-list h3 { font-size: 1.1875rem; margin-bottom: .3em; }
+.paths-list p { color: var(--muted); margin: 0; }
+.paths-list .value-icon { margin-bottom: 14px; }
+
+/* Простая диаграмма: уровень расходов по городам (по данным data.js) */
+.chart { background: var(--bg-alt); border-radius: var(--radius-lg); padding: 22px 20px; margin: 0 0 14px; }
+@media (min-width: 60em) { .chart { margin-bottom: 20px; } }
+.section--alt .chart { background: #fff; }
+@media (min-width: 48em) { .chart { padding: 30px 34px; } }
+.chart-title { font-size: 1.1875rem; margin: 0 0 1.1rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.chart-note { font-size: 1rem; font-weight: 400; color: var(--muted); }
+.tiers { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+.tiers > li { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+@media (min-width: 48em) { .tiers > li { grid-template-columns: 9rem minmax(0, 1fr); column-gap: 24px; align-items: center; } }
+.tier-name { font-weight: 650; }
+.tier-main { display: block; min-width: 0; }
+.tier-track { display: block; height: 14px; border-radius: 7px; background: #E3E3E8; overflow: hidden; margin-bottom: 8px; }
+.section--alt .tier-track { background: #E8E8ED; }
+.tier-bar { display: block; height: 100%; border-radius: 7px; background: var(--navy); }
+.tier-cities { display: block; color: var(--muted); }
+.stats--3, .stats--2 { margin-top: 14px; }
+@media (min-width: 48em) { .stats--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; } }
+@media (min-width: 35em) { .stats--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.block-visual .stats--2 { margin-top: 0; }
+/* В блоках главной цифра всегда над текстом — и на телефоне тоже: значения разной ширины («72», «110 · 120», «HSK 4», «中文»)
+   не помещаются в один узкий столбец, а разные раскладки в одном ряду выглядят случайно */
+@media (max-width: 39.9375em) {
+  .block .stat { display: flex; flex-direction: column; padding: 18px 20px; }
+  .block .stat-value { font-size: 2.5rem; }
+  .block .stat-unit { margin-top: 6px; }
+  .block .stat-text { margin: 4px 0 0; }
+}
+.stat-value[lang|="zh"] { font-family: var(--font-zh); letter-spacing: 0; }
+
+/* Истории: короткие карточки-примеры.
+   position: relative у полки — чтобы скрытые подписи (.visually-hidden, position: absolute) внутри ссылок оставались в её прокрутке
+   и не растягивали страницу вбок. */
+.stories-grid { position: relative; margin-top: 1.5rem; display: grid; gap: 14px; grid-auto-flow: column; grid-auto-columns: minmax(15.5rem, 78%); overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; padding: 4px 2px 14px; margin-left: -2px; margin-right: -2px; }
+.stories-grid > * { scroll-snap-align: start; margin: 0; min-width: 0; }
+@media (min-width: 40em) { .stories-grid { grid-auto-columns: minmax(16rem, 46%); } }
+@media (min-width: 60em) { .stories-grid { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; padding: 0; margin: 1.5rem 0 0; gap: 20px; } .stories-hint { display: none; } }
+.stories-hint { text-align: center; }
+.scenario--compact h3 { margin-top: 12px; }
+.scenario--compact p { color: var(--muted); }
+.scenario--compact .scenario-body > p:not(.credit) { margin-bottom: 12px; }
+
+/* Доверие: четыре карточки */
+.trust-grid .value-icon { margin-bottom: 14px; }
+.trust-grid .card > div p { color: var(--muted); }
+.trust-grid .card > .link-arrow { margin-top: 6px; }
+.trust-grid + .seal-panel { margin-top: 2.5rem; }
+.seal-panel + .block-links { margin-top: 2rem; }
+
+/* Команда (когда владелец добавит сотрудников в config.js → about.team) */
+.team-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.team-list li { margin: 0; display: grid; gap: 2px; }
+.team-list span { color: var(--muted); }
+
+/* Запись: два пути и пять шагов (описания шагов видны и на телефоне: здесь семья решает, подписывать ли договор) */
+.apply-grid { display: grid; gap: 14px; text-align: left; margin: 0 0 2.25rem; }
+@media (min-width: 48em) { .apply-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; } }
+.apply-grid > * { min-width: 0; }
+.apply-card { background: var(--bg-alt); border-radius: var(--radius); padding: 24px; display: flex; flex-direction: column; align-items: flex-start; }
+.apply-card .value-icon { margin-bottom: 14px; }
+.apply-card h3 { font-size: 1.375rem; }
+.apply-card p { color: var(--muted); }
+.apply-card > .btn, .apply-card > div { margin-top: auto; }
+.apply-card > div { width: 100%; }
+@media (max-width: 29.9375em) { .apply-card .btn { width: 100%; } }
+.apply-steps-title { text-align: left; font-size: 1.1875rem; margin: 0 0 .9rem; }
+.start-panel .steps { text-align: left; margin-bottom: 1.25rem; }
+@media (max-width: 47.9375em) {
+  .start-panel { padding: 26px 14px; }
+  .apply-card { padding: 20px 18px; }
+}
+.start-panel .block-links--center { margin-top: .75rem; }
+
+/* ---------- Кнопка быстрой связи: всегда под рукой, в любом месте страницы ---------- */
+.consult-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: rgba(255, 255, 255, .96); border-top: 1px solid var(--line);
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, .06);
+  transition: transform .25s ease, visibility .25s;
+}
+@supports (backdrop-filter: blur(1px)) { .consult-bar { background: rgba(255, 255, 255, .86); -webkit-backdrop-filter: saturate(180%) blur(18px); backdrop-filter: saturate(180%) blur(18px); } }
+.consult-bar .btn { min-height: 48px; padding: 8px 12px; font-size: 1rem; }
+@media (min-width: 48em) { .consult-bar .btn { padding: 8px 20px; } }
+.consult-main { flex: 1 1 auto; min-width: 0; }
+.consult-quiz { flex: none; }
+/* С включённым скриптом полоса появляется после первого экрана и не мешает ему */
+html.js .consult-bar:not(.is-shown) { transform: translateY(calc(100% + 8px)); visibility: hidden; }
+html.has-consult { scroll-padding-bottom: 5.5rem; }
+html.has-consult .site-footer { padding-bottom: calc(2rem + 5rem); }
+html.has-consult .toast { bottom: 88px; }
+@media (max-width: 22em) { .consult-quiz { display: none; } }
+@media (min-width: 48em) {
+  .consult-bar { left: auto; right: 24px; bottom: 24px; padding: 8px; border: 1px solid var(--line); border-radius: 980px; width: auto; max-width: calc(100% - 48px); box-shadow: 0 10px 34px rgba(0, 0, 0, .16); }
+  .consult-main { flex: none; }
+  /* Парящая кнопка стоит в правом нижнем углу: оставляем под подвалом место, чтобы она не закрывала последние строки */
+  html.has-consult .site-footer { padding-bottom: calc(2rem + 4.5rem); }
+  html.has-consult .toast { bottom: 20px; }
+}
+
 /* ---------- «Следующий шаг» в конце каждой страницы маршрута ---------- */
 .next-step { padding: 4rem 0; background: var(--bg-alt); }
 @media (min-width: 56.25em) { .next-step { padding: 5.5rem 0; } }
@@ -900,14 +1084,14 @@ p.hc-ru { margin-bottom: 12px; }
 @media (max-width: 56.1875em) {
   small, .small, .verify-line, .hero-note, .hero-countries, .option-desc, .field-hint,
   thead th, .uni-card .uni-zh, .compare-toggle, .site-footer, .footer-bottom, .calc-total span,
-  .value-proof, .tile-photo .zh, .shelf-hint, .stat-text { font-size: 1rem; }
+  .value-proof, .tile-photo .zh, .shelf-hint, .stat-text, .chart-note, .tier-cities { font-size: 1rem; }
   .placeholder-value { font-size: 1em; }
 }
 
 /* ---------- Печать ---------- */
 @media print {
   body { font-size: 11pt; color: #000; }
-  .site-header, .site-footer, .skip-link, .btn, .btn-row, .share-box, .nav-toggle, .toast, .modal, .no-print, .toolbar, .wizard-nav, .next-step, .lang-switch, .channel-check form { display: none !important; }
+  .site-header, .site-footer, .skip-link, .btn, .btn-row, .share-box, .nav-toggle, .toast, .modal, .consult-bar, .no-print, .toolbar, .wizard-nav, .next-step, .lang-switch, .channel-check form { display: none !important; }
   .section { padding: 12pt 0; }
   .section--alt { background: none; }
   a { color: #000; text-decoration: none; }
