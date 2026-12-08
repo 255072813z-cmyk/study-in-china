@@ -621,6 +621,7 @@ function ok(name, pass, detail) { results.functional.push({ name, pass: !!pass, 
         return { t: document.title, ogt: g('meta[property="og:title"]'), d: g('meta[name="description"]'), ogd: g('meta[property="og:description"]'), img: g('meta[property="og:image"]'), loc: g('meta[property="og:locale"]'), touch: (document.querySelector('link[rel="apple-touch-icon"]') || {}).href || "", png: (document.querySelector('link[rel="icon"][type="image/png"]') || {}).href || "" };
       });
       if (!m.ogt || !m.t.startsWith(m.ogt) || m.ogd !== m.d || m.img !== IMG || m.loc !== "ru_RU" || !m.touch || !m.png) bad.push(pg + " " + JSON.stringify(m).slice(0, 120));
+      if (m.d.length > 175) bad.push(pg + " description " + m.d.length + " chars (preview is cut off after ~160; keep it under 175)");
       if (pg === "index.html") for (const u of [m.touch, m.png]) { const r = await p.request.get(u); if (r.status() !== 200) bad.push("icon " + u + " " + r.status()); }
     }
     const dims = (f) => { const b = fs.readFileSync(require("path").join(__dirname, "..", "..", "images", f)); return b.readUInt32BE(16) + "x" + b.readUInt32BE(20); };

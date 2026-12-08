@@ -319,6 +319,8 @@ html:lang(zh) .brand-name { word-break: keep-all; }
 .badge--soft { background: #fff; color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
 .badge--example { background: var(--navy-soft); color: var(--navy); box-shadow: inset 0 0 0 1px #B9C6D3; }
 .verify-line { font-size: .875rem; color: var(--muted); margin-top: 10px; }
+/* В китайском тексте между плашкой и фразой нет пробела — добавляем небольшой зазор */
+html:lang(zh) p > .badge:first-child { margin-inline-end: .4em; }
 
 .placeholder-value {
   color: var(--client-text); background: var(--client-bg); border: 1px dashed var(--client);
