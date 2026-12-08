@@ -372,7 +372,7 @@
     if (!links.length && !filled(wechat)) {
       if (el.hasAttribute("data-quiet")) return; // на главной остаётся короткий текст из разметки
       el.innerHTML = '<div class="note note--neutral"><span class="note-title">联系方式将在确认后公布</span>' +
-        "联系渠道（WhatsApp、Telegram、微信、电话）将在机构确认后列在这里。我们不公布未经核实的号码。</div>";
+        "联系渠道（WhatsApp、Telegram、微信、电话）将在机构确认后列在这里。号码经核实后再公布。</div>";
       return;
     }
     el.innerHTML = '<div class="btn-row btn-row--stack">' + links.map(function (l, i) {
@@ -576,8 +576,8 @@
       }
       if (!list.length) {
         out.className = "check-result check-result--none";
-        out.innerHTML = "<p><strong>官方渠道名单尚未公布，因此暂时无法在这里查询。</strong></p>" +
-          "<p>名单公布之前，在看到写有法人信息的合同并与注册文件核对之前，请不要发送钱款或材料。</p>";
+        out.innerHTML = "<p><strong>官方渠道名单正在准备中，稍后即可在这里查询渠道。</strong></p>" +
+          "<p>名单公布之前，请在看到写有法人信息的合同并与注册文件核对之后，再汇款和提交材料。</p>";
         return;
       }
       var hit = list.filter(function (c) { return sameChannel(v, c); })[0];
@@ -622,7 +622,7 @@
 
   renderers["scholarships"] = function (el) {
     var t = DATA.scholarshipTypes || {};
-    el.innerHTML = '<div class="grid grid-2">' + Object.keys(t).map(function (k) {
+    el.innerHTML = '<div class="grid grid-2 grid--start">' + Object.keys(t).map(function (k) {
       var s = t[k];
       return '<article class="card card--accent"><h3>' + esc(s.name) + '</h3><dl class="dl-grid">' +
         "<div><dt>适用对象</dt><dd>" + esc(s.who) + "</dd></div>" +

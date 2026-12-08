@@ -187,7 +187,7 @@ async function open(ctx, url) {
         // В блоке «Университеты» — полка из шести университетов и три типичные ситуации: до 9; в остальных — до 6
         const capOf = (b) => (b.id === "universities" ? 9 : 6);
         ok(`${tag}: в блоке не больше 6 карточек (в «Университетах» — до 9)`, f.blocks.every((b) => b.cards <= capOf(b)), f.blocks.filter((b) => b.cards > capOf(b)).map((b) => b.id + ":" + b.cards).join(", "));
-        const MAXH = { ru: 20800, en: 20000, zh: 17800 }[lang];
+        const MAXH = { ru: 18800, en: 18100, zh: 15800 }[lang];
         ok(`${tag}: длина страницы на телефоне ≤ ${MAXH}px`, f.height <= MAXH, f.height + "px");
       }
       await page.close(); await ctx.close();
@@ -195,6 +195,17 @@ async function open(ctx, url) {
   }
   console.log("Замеры главной (длина страницы; вступления; знаков в блоках; карточек):");
   for (const m of measured) console.log("  " + m.tag.padEnd(20), String(m.height).padStart(6), "px | lead", m.leads.join("/"), "| text", Math.max(...m.texts), "| cards", Math.max(...m.cards));
+
+  /* ===== 2б. Первый экран на невысоких телефонах: заголовок и золотая кнопка видны без прокрутки ===== */
+  for (const [lang, pre] of Object.entries(LANGS)) {
+    for (const vp of [{ width: 360, height: 640 }, { width: 375, height: 667 }, { width: 360, height: 740 }]) {
+      const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: 1 });
+      const page = await open(ctx, BASE + pre + "index.html");
+      const f = await page.evaluate(homeFacts);
+      ok(`${lang} home @${vp.width}×${vp.height}: на первом экране видны заголовок и кнопка`, f.h1Bottom < vp.height && f.heroCtaBottom !== null && f.heroCtaBottom <= vp.height, `H1 до ${f.h1Bottom}, кнопка до ${f.heroCtaBottom}, экран ${vp.height}`);
+      await page.close(); await ctx.close();
+    }
+  }
 
   /* ===== 3. Кнопка «Связаться с консультантом» ===== */
   for (const [lang, pre] of Object.entries(LANGS)) {

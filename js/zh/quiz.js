@@ -171,7 +171,7 @@
         check("wechat", (d.wechat || "").length > 40 ? "不超过 40 个字符。" : "");
         check("contactTime", d.contactTime ? "" : "请选择方便联系的时间。");
         check("questions", (d.questions || "").length > 1000 ? "不超过 1000 个字符。" : "");
-        check("consent", d.consent ? "" : "没有这项同意，顾问将无法回复您的问卷。");
+        check("consent", d.consent ? "" : "经您同意，顾问才能回复您的问卷。");
       }
       stepErr.textContent = ok ? "" : "请检查标出的字段。";
       if (!ok && firstBad) {

@@ -372,7 +372,7 @@
     if (!links.length && !filled(wechat)) {
       if (el.hasAttribute("data-quiet")) return; // на главной остаётся короткий текст из разметки
       el.innerHTML = '<div class="note note--neutral"><span class="note-title">Contacts are published once confirmed</span>' +
-        "Contact channels (WhatsApp, Telegram, WeChat, phone) will be listed here once the organisation confirms them. We don't publish unverified numbers.</div>";
+        "Contact channels (WhatsApp, Telegram, WeChat, phone) will be listed here once the organisation confirms them. We publish numbers after they have been verified.</div>";
       return;
     }
     el.innerHTML = '<div class="btn-row btn-row--stack">' + links.map(function (l, i) {
@@ -576,8 +576,8 @@
       }
       if (!list.length) {
         out.className = "check-result check-result--none";
-        out.innerHTML = "<p><strong>The list of official channels has not been published yet, so a channel can't be checked here for now.</strong></p>" +
-          "<p>Until it is published, don't send money or documents before you have seen a contract with the legal entity's details and checked them against the registration document.</p>";
+        out.innerHTML = "<p><strong>The list of official channels is being prepared, so a channel can be checked here a little later.</strong></p>" +
+          "<p>Until it is published, send money and documents only after you have seen a contract with the legal entity's details and checked them against the registration document.</p>";
         return;
       }
       var hit = list.filter(function (c) { return sameChannel(v, c); })[0];
@@ -622,7 +622,7 @@
 
   renderers["scholarships"] = function (el) {
     var t = DATA.scholarshipTypes || {};
-    el.innerHTML = '<div class="grid grid-2">' + Object.keys(t).map(function (k) {
+    el.innerHTML = '<div class="grid grid-2 grid--start">' + Object.keys(t).map(function (k) {
       var s = t[k];
       return '<article class="card card--accent"><h3>' + esc(s.name) + '</h3><dl class="dl-grid">' +
         "<div><dt>Who it's for</dt><dd>" + esc(s.who) + "</dd></div>" +

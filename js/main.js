@@ -371,7 +371,7 @@
     if (!links.length && !filled(wechat)) {
       if (el.hasAttribute("data-quiet")) return; // на главной остаётся короткий текст из разметки
       el.innerHTML = '<div class="note note--neutral"><span class="note-title">Контакты публикуются после подтверждения</span>' +
-        "Каналы связи (WhatsApp, Telegram, WeChat, телефон) будут указаны здесь, когда организация подтвердит их. Мы не публикуем непроверенные номера.</div>";
+        "Каналы связи (WhatsApp, Telegram, WeChat, телефон) будут указаны здесь, когда организация подтвердит их. Номера публикуем после проверки.</div>";
       return;
     }
     el.innerHTML = '<div class="btn-row btn-row--stack">' + links.map(function (l, i) {
@@ -575,8 +575,8 @@
       }
       if (!list.length) {
         out.className = "check-result check-result--none";
-        out.innerHTML = "<p><strong>Список официальных каналов ещё не опубликован, поэтому проверить канал здесь пока нельзя.</strong></p>" +
-          "<p>До его публикации не отправляйте деньги и документы, пока не увидите договор с реквизитами юридического лица и не сверите их с документом о регистрации.</p>";
+        out.innerHTML = "<p><strong>Список официальных каналов пока готовится, поэтому проверить канал здесь можно будет позже.</strong></p>" +
+          "<p>До его публикации отправляйте деньги и документы только после того, как увидите договор с реквизитами юридического лица и сверите их с документом о регистрации.</p>";
         return;
       }
       var hit = list.filter(function (c) { return sameChannel(v, c); })[0];
@@ -621,7 +621,7 @@
 
   renderers["scholarships"] = function (el) {
     var t = DATA.scholarshipTypes || {};
-    el.innerHTML = '<div class="grid grid-2">' + Object.keys(t).map(function (k) {
+    el.innerHTML = '<div class="grid grid-2 grid--start">' + Object.keys(t).map(function (k) {
       var s = t[k];
       return '<article class="card card--accent"><h3>' + esc(s.name) + '</h3><dl class="dl-grid">' +
         "<div><dt>Для кого</dt><dd>" + esc(s.who) + "</dd></div>" +

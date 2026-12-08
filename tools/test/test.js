@@ -50,7 +50,7 @@ function ok(name, pass, detail) { results.functional.push({ name, pass: !!pass, 
           if (r.height < min - 0.5) small.push((el.className || el.tagName) + " '" + (el.textContent || "").trim().slice(0, 30) + "' h=" + Math.round(r.height));
         });
         const bodyFont = parseFloat(getComputedStyle(document.body).fontSize);
-        const pFonts = [...document.querySelectorAll("main p:not(.small):not(.verify-line):not(.scroll-hint):not(.breadcrumbs):not(.hero-countries):not(.hero-note):not(.field-error):not(.code):not(.credit)")]
+        const pFonts = [...document.querySelectorAll("main p:not(.small):not(.verify-line):not(.scroll-hint):not(.breadcrumbs):not(.hero-countries):not(.field-error):not(.code):not(.credit)")]
           .filter((p) => p.offsetParent && !p.closest(".small"))
           .map((p) => parseFloat(getComputedStyle(p).fontSize)).filter((f) => f < 16);
         // Любой видимый текст < 16px, кроме подписей (бейджи, надзаголовки, крошки, кнопки и т. п.)
@@ -360,8 +360,14 @@ function ok(name, pass, detail) { results.functional.push({ name, pass: !!pass, 
   // Тексты, которые подрывали доверие
   await page.goto(BASE + "index.html");
   ok("home: hero promises no 'guarantees'", !/гарант/i.test(await page.textContent(".hero")));
+  {
+    // Осторожные оговорки («не обещаем…») — не в первом экране и не в первых блоках; их место — ближе к концу
+    const early = await page.evaluate(() => [".hero", "#abroad", "#china", "#gains", "#costs"].map((q) => (document.querySelector(q) || {}).textContent || "").join(" "));
+    const bad = early.match(/не обещ|не гарантир|нельзя обещать|никаких гарантий/i);
+    ok("home: no 'we do not promise' phrasing in hero and first blocks", !bad, bad ? bad[0] : "");
+  }
   await page.goto(BASE + "quiz.html");
-  ok("quiz: grades step reassures", /не приговор/.test(await page.textContent("#grades-hint")) && (await page.locator('fieldset[aria-describedby="grades-hint"]').count()) === 1);
+  ok("quiz: grades step reassures", /есть разные пути/.test(await page.textContent("#grades-hint")) && (await page.locator('fieldset[aria-describedby="grades-hint"]').count()) === 1);
 
   // Карточка помощи на китайском
   await page.goto(BASE + "for-parents.html#help-card-block");
@@ -457,7 +463,7 @@ function ok(name, pass, detail) { results.functional.push({ name, pass: !!pass, 
   ok("404 status", resp.status() === 404);
   ok("404 links point to site root", (await p4.getAttribute("a.btn", "href")) === "/study-in-china/index.html");
   await p4.click("a.btn");
-  ok("404 link navigates home", /Хорошее образование для Вашего ребёнка/.test(await p4.textContent("h1")));
+  ok("404 link navigates home", /Какую жизнь Вы хотите для ребёнка/.test(await p4.textContent("h1")));
   await c404.close();
 
   /* ---------- 6. Совместимость и устойчивость ---------- */
@@ -683,7 +689,7 @@ function ok(name, pass, detail) { results.functional.push({ name, pass: !!pass, 
     };
     await p.goto(BASE + "about.html", { waitUntil: "load" });
     const empty = await check("+7 701 000 00 00");
-    ok("channel check: empty list → honest «not published yet», never «official»", /check-result--none/.test(empty.cls) && /не опубликован/.test(empty.text), JSON.stringify(empty));
+    ok("channel check: empty list → honest «not published yet», never «official»", /check-result--none/.test(empty.cls) && /пока готовится/.test(empty.text), JSON.stringify(empty));
     // Тестовый список каналов подставляется только в этом браузере, сам config.js не меняется
     await p.route("**/js/config.js", async (route) => {
       const res = await route.fetch();

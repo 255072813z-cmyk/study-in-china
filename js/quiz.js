@@ -170,7 +170,7 @@
         check("wechat", (d.wechat || "").length > 40 ? "Не больше 40 символов." : "");
         check("contactTime", d.contactTime ? "" : "Выберите удобное время.");
         check("questions", (d.questions || "").length > 1000 ? "Не больше 1000 символов." : "");
-        check("consent", d.consent ? "" : "Без этого согласия консультант не сможет ответить на анкету.");
+        check("consent", d.consent ? "" : "С Вашего согласия консультант сможет ответить на анкету.");
       }
       stepErr.textContent = ok ? "" : "Проверьте отмеченные поля.";
       if (!ok && firstBad) {

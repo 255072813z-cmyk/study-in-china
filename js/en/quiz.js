@@ -171,7 +171,7 @@
         check("wechat", (d.wechat || "").length > 40 ? "No more than 40 characters." : "");
         check("contactTime", d.contactTime ? "" : "Choose a convenient time.");
         check("questions", (d.questions || "").length > 1000 ? "No more than 1000 characters." : "");
-        check("consent", d.consent ? "" : "Without this consent the consultant won't be able to reply to the questionnaire.");
+        check("consent", d.consent ? "" : "With your consent, the consultant will be able to reply to the questionnaire.");
       }
       stepErr.textContent = ok ? "" : "Check the highlighted fields.";
       if (!ok && firstBad) {

@@ -91,22 +91,35 @@
      и ссылка «подробнее» на отдельную страницу. Цифры в блоках берутся из js/data.js (их сверяет тест). -->
 <main id="main">
 
-  <!-- Первый экран: говорим с родителем -->
+  <!-- Первый экран: вопрос-«крючок» про будущее ребёнка, короткое пояснение, две кнопки и четыре главные тревоги родителей
+       (каждая — ссылка на свой блок ниже). Цифры, рейтинги и условия здесь не нужны: они — в блоках, когда интерес уже появился. -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="container">
-      <span class="eyebrow">面向中亚的家长和学生</span>
-      <h1 id="hero-title">给孩子一份好教育，给您一份安心。</h1>
-      <p class="lead">我们帮助您选择中国的大学、如实核算费用，并陪伴您走完全程——从准备材料到开学第一天。与您和孩子一起。</p>
-      <div class="btn-row btn-row--stack">
-        <a class="btn btn-primary" href="contact.html">联系顾问</a>
-        <a class="btn btn-secondary" href="#abroad">按顺序阅读，共 8 个问题</a>
+      <div class="hero-panel">
+        <figure class="hero-media">
+          <img data-photo="pku-boya" sizes="(min-width: 60em) 540px, 92vw" fetchpriority="high" decoding="async" src="../images/photos/pku-boya-800.jpg" srcset="../images/photos/pku-boya-800.jpg 800w, ../images/photos/pku-boya-1600.jpg 1600w, ../images/photos/pku-boya-1920.jpg 1920w" width="800" height="600" alt="北京大学校园内未名湖畔的博雅塔">
+          <figcaption>北京大学。<small data-credit="pku-boya">图片：<span lang="zh" translate="no">維基小霸王</span>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, <a href="https://commons.wikimedia.org/wiki/File:%E5%8D%9A%E9%9B%85%E5%A1%94_20220430_134512.jpg">Wikimedia Commons</a></small></figcaption>
+        </figure>
+        <div class="hero-copy">
+          <span class="eyebrow">来华留学 · 面向中亚家庭</span>
+          <h1 id="hero-title"><span class="hero-accent">五年后</span>，<wbr>您希望孩子<wbr>过上怎样的生活？</h1>
+          <p class="lead">中国大学的学位和中文能力，能为孩子打开更多扇门。我们帮您选好大学、如实核算费用，一步一步陪您走完全程。</p>
+          <div class="btn-row btn-row--stack">
+            <a class="btn btn-primary" href="contact.html">联系顾问</a>
+            <a class="btn btn-secondary" href="#abroad">按顺序阅读，共 8 个问题</a>
+          </div>
+        </div>
+        <nav class="hero-worries" aria-labelledby="worries-title">
+          <p class="hero-worries-title" id="worries-title">家长最关心的问题</p>
+          <ul>
+            <li><a href="#gains"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11.2v4.3c0 1.2 2.5 2.6 5.5 2.6s5.5-1.4 5.5-2.6v-4.3"/><path d="M21.5 9v5.5"/></svg><span>能给孩子带来什么？</span></a></li>
+            <li><a href="#costs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg><span>费用负担得起吗？</span></a></li>
+            <li><a href="#safety"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 5 6.2v5.3c0 4.3 2.9 7.6 7 9 4.1-1.4 7-4.7 7-9V6.2z"/><path d="m9.2 12 2 2 3.8-4"/></svg><span>孩子安全吗？</span></a></li>
+            <li><a href="#universities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>能上哪些大学？</span></a></li>
+          </ul>
+        </nav>
       </div>
       <p class="hero-countries">哈萨克斯坦 · 吉尔吉斯斯坦 · 塔吉克斯坦 · 土库曼斯坦 · 乌兹别克斯坦</p>
-      <figure class="hero-media">
-        <img data-photo="pku-boya" sizes="(min-width: 72em) 1120px, 92vw" fetchpriority="high" decoding="async" src="../images/photos/pku-boya-800.jpg" srcset="../images/photos/pku-boya-800.jpg 800w, ../images/photos/pku-boya-1600.jpg 1600w, ../images/photos/pku-boya-1920.jpg 1920w" width="800" height="600" alt="北京大学校园内未名湖畔的博雅塔">
-        <figcaption>北京大学未名湖。<small data-credit="pku-boya">图片：<span lang="zh" translate="no">維基小霸王</span>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, <a href="https://commons.wikimedia.org/wiki/File:%E5%8D%9A%E9%9B%85%E5%A1%94_20220430_134512.jpg">Wikimedia Commons</a></small></figcaption>
-      </figure>
-      <p class="hero-note">我们不承诺录取、奖学金或签证：这些决定由大学和政府部门作出。我们承诺如实说明它们取决于什么，并尽力帮您做好准备。</p>
     </div>
   </section>
 
@@ -117,7 +130,7 @@
         <div class="block-head">
           <span class="eyebrow">问题 1/8 · 出国留学</span>
           <h2 id="abroad-title">为什么要让孩子<wbr>出国留学？</h2>
-          <p>出国留学能带来在本国不易获得的东西：更多机会、使用另一种语言的习惯，以及独立能力。这是关系到全家的重大决定，所以我们先从最根本的问题讲起：为什么要留学，适合哪些孩子。</p>
+          <p>留学能带来在国内不易获得的东西：更多机会、在另一种语言环境中生活的经验，以及独立自主的能力。</p>
           <div class="block-links"><a class="link-arrow" href="why-china.html#abroad">出国留学能带来什么</a></div>
         </div>
         <figure class="block-photo">
@@ -125,12 +138,14 @@
           <figcaption>西安交通大学正门。<small data-credit="xjtu-gate">图片：Peter Potrowl, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, <a href="https://commons.wikimedia.org/wiki/File:Xi%27an_Jiaotong_University_1.jpg">Wikimedia Commons</a></small></figcaption>
         </figure>
       </div>
-      <ul class="pillars">
-        <li><span class="value-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></span><h3>更多机会</h3><p>专业和大学的选择，比只在一座城市或一个国家内更广。</p></li>
-        <li><span class="value-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></span><h3>国际化环境</h3><p>大学里有来自许多国家的学生。孩子会逐渐习惯与不同文化背景的人交流和合作。</p></li>
-        <li><span class="value-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span><h3>独立能力</h3><p>在异国生活会让孩子更快成熟：学会自己解决问题，家人也始终保持联系。</p></li>
+      <ul class="pillars pillars--5">
+        <li><span class="value-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></span><h3>更多机会</h3><p>可选的专业和大学，比只在一个国家时更丰富。</p></li>
+        <li><span class="value-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></span><h3>国际化环境</h3><p>孩子与来自许多国家和文化的同学一起学习。</p></li>
+        <li><span class="value-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span><h3>独立能力</h3><p>孩子学会独立解决问题，家人始终保持联系。</p></li>
+        <li><span class="value-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-6.5L8 20.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M8 10h8M8 13h5"/></svg></span><h3>日常语言环境</h3><p>语言每天都在耳边——课堂上如此，日常生活里也一样。</p></li>
+        <li><span class="value-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></span><h3>开阔眼界</h3><p>新的国家、不同的文化，让孩子的视野更开阔。</p></li>
       </ul>
-      <div class="note note--neutral block-note"><span class="note-title">这并不适合每一个孩子</span>与家人分离、费用，以及适应另一种文化，也都是决定的一部分。我们会帮您冷静权衡，不施加任何压力。</div>
+      <div class="note note--neutral block-note"><span class="note-title">更适合部分孩子</span>与家人分离、费用以及适应另一种文化，都是旅程的一部分，而且可以提前做好准备。我们会陪您从容权衡，最终的决定始终由您来做。</div>
     </div>
   </section>
 
@@ -140,16 +155,15 @@
       <div class="block-head block-head--center">
         <span class="eyebrow">问题 2/8 · 为什么选择中国</span>
         <h2 id="china-title">为什么选中国，而不是其他国家？</h2>
-        <p>对中亚家庭来说，选择中国有四个有力的理由，同时也有几件事需要提前做好准备。</p>
+        <p>对中亚家庭来说，选择中国有四个有力的理由。</p>
       </div>
       <ul class="pillars pillars--4">
         <li><span class="value-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11.2v4.3c0 1.2 2.5 2.6 5.5 2.6s5.5-1.4 5.5-2.6v-4.3"/><path d="M21.5 9v5.5"/></svg></span><h3>实力强的大学</h3><p>我们的备选名单有 <strong data-stat="universities">11</strong> 所大学——从顶尖名校到更适合先打语言基础的学校。</p></li>
-        <li><span class="value-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg></span><h3>费用</h3><p>一般低于美国、英国和澳大利亚；因城市而异。</p></li>
+        <li><span class="value-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg></span><h3>费用</h3><p>通常比美国、英国、澳大利亚等一些国家更经济实惠；具体费用因城市而异。</p></li>
         <li><span class="value-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 0 1 13 0c0 5.3-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span><h3>离家近</h3><p>乌鲁木齐是中国离中亚最近的大城市。</p></li>
         <li><span class="value-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 17 9 11.5l3.5 3.5 7-7.5"/><path d="M15 7.5h5v5"/></svg></span><h3>经贸联系与就业</h3><p>中国是该地区各国最大的贸易伙伴之一。</p></li>
       </ul>
-      <div class="note note--neutral block-note"><span class="note-title">需要做好准备的方面</span>学习中文（通常约一年）、校园规定，以及回国后另行办理学历认证的手续。</div>
-      <p class="verify-line block-status block-status--center"><span class="badge badge--PENDING">信息核实中</span>以上只是参考方向，并非确切数据：国家之间的对比，我们只会在注明来源和日期后才公布。</p>
+      <p class="verify-line block-status block-status--center"><span class="badge badge--PENDING">信息核实中</span>以上目前仅作参考：国家之间的对比，我们会连同来源和日期一起公布。</p>
       <div class="block-links block-links--center"><a class="link-arrow" href="why-china.html#compare">按标准对比</a></div>
     </div>
   </section>
@@ -160,7 +174,7 @@
       <div class="block-head block-head--center">
         <span class="eyebrow">问题 3/8 · 未来发展</span>
         <h2 id="gains-title">去中国留学<wbr>能给孩子带来什么？</h2>
-        <p>孩子将获得中国大学的学位，并掌握中文——这是与中国有贸易和业务往来的公司看重的职业技能。但这并不保证就业：很大程度上取决于专业、成绩和经验。毕业生最常见的是三条出路之一。</p>
+        <p>孩子将获得中国大学的学位和中文能力——这是与中国有贸易和业务往来的公司所看重的职业技能。毕业生最常见的有三条出路，具体走哪一条，取决于专业、成绩和经历。</p>
       </div>
       <figure class="block-banner">
         <img data-photo="beijing-cbd" sizes="(min-width: 72em) 1080px, 92vw" loading="lazy" decoding="async" src="../images/photos/beijing-cbd-800.jpg" srcset="../images/photos/beijing-cbd-800.jpg 800w, ../images/photos/beijing-cbd-1600.jpg 1600w" width="800" height="533" alt="日落时分的北京商务中心区">
@@ -171,7 +185,7 @@
         <ul class="paths-list">
           <li><span class="value-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/></svg></span><h3>攻读硕士</h3><p>可以在中国，也可以在其他国家。这个阶段同样有奖学金。</p></li>
           <li><span class="value-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5M3.5 13h17"/></svg></span><h3>回国工作</h3><p>与中国有贸易和业务往来的公司：贸易、物流、建筑、能源、翻译。</p></li>
-          <li><span class="value-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M6 20V8l6-3.5L18 8v12"/><path d="M9.5 11h1M13.5 11h1M9.5 14.5h1M13.5 14.5h1"/></svg></span><h3>在中国工作</h3><p>须持有工作许可。对外国人的规定很严格——我们会针对每种情况逐一核实。</p></li>
+          <li><span class="value-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M6 20V8l6-3.5L18 8v12"/><path d="M9.5 11h1M13.5 11h1M9.5 14.5h1M13.5 14.5h1"/></svg></span><h3>在中国工作</h3><p>取得工作许可后可以在华工作；外国人的具体条件，我们会逐案核实。</p></li>
         </ul>
       </div>
       <div class="block-links block-links--center"><a class="link-arrow" href="why-china.html#future">学位和中文能带来哪些出路</a></div>
@@ -184,11 +198,11 @@
       <div class="block-head block-head--center">
         <span class="eyebrow">问题 4/8 · 费用</span>
         <h2 id="costs-title">我们家负担得起吗？</h2>
-        <p>费用因城市而异：在乌鲁木齐和兰州生活明显比在北京和上海便宜。奖学金有全额也有部分，但竞争激烈——所以我们做预算时，总会分别按“有奖学金”和“没有奖学金”两种情况来算。</p>
+        <p>费用因城市而异。举例来说，在乌鲁木齐和兰州生活，通常比在北京和上海便宜。奖学金有全额也有部分，所以我们按两种情况测算预算：有奖学金和没有奖学金。</p>
       </div>
       <!-- Уровни совпадают с data.js → cities[…].costLevel: добавили город или поменяли уровень — поправьте здесь, тест сверит. -->
       <div class="chart" role="group" aria-labelledby="tiers-title">
-        <h3 class="chart-title" id="tiers-title">各城市的费用水平<span class="chart-note">仅供参考，并非报价</span></h3>
+        <h3 class="chart-title" id="tiers-title">各城市的费用水平<span class="chart-note">举例说明</span></h3>
         <ol class="tiers">
           <li data-tier="1"><span class="tier-name">低于平均水平</span><span class="tier-main"><span class="tier-track" aria-hidden="true"><span class="tier-bar" style="width:34%"></span></span><span class="tier-cities">乌鲁木齐 · 兰州</span></span></li>
           <li data-tier="2"><span class="tier-name">中等</span><span class="tier-main"><span class="tier-track" aria-hidden="true"><span class="tier-bar" style="width:67%"></span></span><span class="tier-cities">西安 · 杭州 · 成都 · 武汉</span></span></li>
@@ -200,7 +214,7 @@
         <li class="stat"><span class="stat-value" data-stat="budget">13</span><span class="stat-unit">项费用</span><span class="stat-text">每一项都注明付给谁</span></li>
         <li class="stat"><span class="stat-value" data-stat="refunds">7</span><span class="stat-unit">种退款情形</span><span class="stat-text">未被录取、被拒签等——条款见合同</span></li>
       </ul>
-      <p class="verify-line block-status block-status--center"><span class="badge badge--PENDING">信息核实中</span>学费和住宿费的具体金额，我们只在与官方来源核对后才会公布。</p>
+      <p class="verify-line block-status block-status--center"><span class="badge badge--PENDING">信息核实中</span>学费和住宿费的具体金额，将在与官方来源核对后公布在这里。</p>
       <div class="block-links block-links--center"><a class="link-arrow" href="fees.html#budget">完整预算与计算器</a><a class="link-arrow" href="fees.html#scholarships">奖学金种类</a><a class="link-arrow" href="cities.html#compare">比较城市</a></div>
     </div>
   </section>
@@ -211,7 +225,7 @@
       <div class="block-head block-head--center">
         <span class="eyebrow">问题 5/8 · 安全</span>
         <h2 id="safety-title">孩子在那里安全吗？有人照顾吗？</h2>
-        <p>孩子抵达后的头 72 小时已逐步安排好：谁来接机、住在哪里、如何与家人联系。万一出了问题，家长也事先知道该打给谁。</p>
+        <p>孩子抵达后的头 72 小时已逐步安排好：谁来接机、住在哪里、如何与家人联系。遇到紧急情况，家长也事先知道该打给谁。</p>
       </div>
       <ul class="stats stats--3">
         <li class="stat"><span class="stat-value">72</span><span class="stat-unit">小时</span><span class="stat-text">抵达后逐步安排妥当</span></li>
@@ -223,7 +237,7 @@
         <p>清真食品在乌鲁木齐、兰州和西安最容易找到。各大学的校园规定和宗教生活各不相同——我们会提前说明，让您做出明智的选择。</p>
       </div>
       <ul class="pillars">
-        <li><span class="value-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M8 7c0-1.2 1-1.2 1-2.4M12 7c0-1.2 1-1.2 1-2.4M16 7c0-1.2 1-1.2 1-2.4"/></svg></span><h3>饮食</h3><p>并非每所大学都有清真食堂：我们会针对每所大学单独核实。</p></li>
+        <li><span class="value-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M8 7c0-1.2 1-1.2 1-2.4M12 7c0-1.2 1-1.2 1-2.4M16 7c0-1.2 1-1.2 1-2.4"/></svg></span><h3>饮食</h3><p>部分大学设有清真食堂；对每所大学，我们都会单独核实。</p></li>
         <li><span class="value-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z"/></svg></span><h3>宗教信仰</h3><p>可以去城里的正规清真寺。在校园内，外国留学生不得举行宗教集会。</p></li>
         <li><span class="value-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M6 10v9.5h12V10"/><path d="M10 19.5v-5h4v5"/></svg></span><h3>住宿</h3><p>许多大学安排外国留学生住在校内宿舍。房型和规定因校而异。</p></li>
       </ul>
@@ -238,7 +252,7 @@
       <div class="block-head block-head--center">
         <span class="eyebrow">问题 6/8 · 大学</span>
         <h2 id="universities-title">我的孩子<wbr>能申请哪些大学？</h2>
-        <p>通常需要成绩良好的毕业证书和一定的中文水平（一般为 HSK 4 级）。如果还没有中文基础，许多人会先读一年语言预科。我们的精选名单中有 <strong data-stat="universities">11</strong> 所大学，专业方向包括商科、IT、工程、医学、中文和物流。</p>
+        <p>通常需要成绩良好的毕业证书和一定的中文水平（一般为 HSK 4 级）。如果中文还需要从头学起，许多人会先读一年语言预科。我们的精选名单中有 <strong data-stat="universities">11</strong> 所大学，专业方向包括商科、IT、工程、医学、中文和物流。</p>
       </div>
       <div data-render="uni-shelf" data-limit="6" data-heading="h3">
         <p class="js-fallback">北京大学、清华大学、浙江大学、复旦大学、上海交通大学、南京大学等——详见<a href="universities.html#catalog">大学目录</a>。</p>
@@ -246,14 +260,14 @@
       <p class="shelf-hint">左右滑动查看全部。</p>
       <div class="block-sub">
         <h3>三种典型情况，<wbr>以及我们会从哪里着手</h3>
-        <p>真实故事只有在学生和家长书面同意后才会发布。</p>
+        <p>真实故事，我们会在学生和家长书面同意后发布。</p>
       </div>
       <div class="stories-grid">
         <article class="scenario scenario--compact">
           <img data-photo="lzu-gate" sizes="(min-width: 60em) 340px, 92vw" loading="lazy" decoding="async" src="../images/photos/lzu-gate-800.jpg" srcset="../images/photos/lzu-gate-800.jpg 800w, ../images/photos/lzu-gate-1600.jpg 1600w" width="800" height="600" alt="兰州大学校门">
           <div class="scenario-body">
             <span class="badge badge--example">典型情况</span>
-            <h3>高中成绩好，<wbr>不会中文，<wbr>预算有限</h3>
+            <h3>高中成绩好，<wbr>中文从零开始，<wbr>预算有限</h3>
             <p>在国际学生预科实力强的大学读一年语言，选择生活费适中的城市，并准备两份预算——有奖学金和没有奖学金的。</p>
             <p class="credit" data-credit="lzu-gate">图片：Chen Zhao, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, <a href="https://commons.wikimedia.org/wiki/File:Lanzhou_University.jpg">Wikimedia Commons</a></p>
           </div>
@@ -271,14 +285,15 @@
           <img data-photo="blcu-gate" sizes="(min-width: 60em) 340px, 92vw" loading="lazy" decoding="async" src="../images/photos/blcu-gate-800.jpg" srcset="../images/photos/blcu-gate-800.jpg 800w, ../images/photos/blcu-gate-1600.jpg 1600w" width="800" height="533" alt="北京语言大学东门">
           <div class="scenario-body">
             <span class="badge badge--example">典型情况</span>
-            <h3>学生 17 岁，<wbr>家长很担心</h3>
+            <h3>学生 17 岁，<wbr>家长希望更安心</h3>
             <p>我们会筛选招收未满 18 岁学生的大学，与家长一起开会，并逐项讲解抵达后头 72 小时的计划。</p>
             <p class="credit" data-credit="blcu-gate">图片：N509FZ, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, <a href="https://commons.wikimedia.org/wiki/File:East_gate_of_BLCU_(20230111154917).jpg">Wikimedia Commons</a></p>
           </div>
         </article>
       </div>
       <p class="shelf-hint stories-hint">左右滑动查看全部。</p>
-      <div class="block-links block-links--center"><a class="link-arrow" href="universities.html">全部大学与三步选校</a><a class="link-arrow" href="process.html#not-ready">如果条件暂时不够</a><a class="link-arrow" href="about.html#cases">我们如何分析具体情况</a></div>
+      <div class="note note--neutral block-note"><span class="note-title">值得提前准备的事</span>学习中文（通常约一年）、校园规定，以及回国后另行办理学历认证的手续。</div>
+      <div class="block-links block-links--center"><a class="link-arrow" href="universities.html">全部大学与三步选校</a><a class="link-arrow" href="process.html#not-ready">如果需要时间做准备</a><a class="link-arrow" href="about.html#cases">我们如何分析具体情况</a></div>
     </div>
   </section>
 
@@ -288,7 +303,7 @@
       <div class="block-head block-head--center">
         <span class="eyebrow">问题 7/8 · 关于我们</span>
         <h2 id="trust-title">为什么选择<wbr>我们这家公司？</h2>
-        <p>我们不要求您凭空相信。我们的每一项承诺，都可以在付款之前核实：我们是谁、办公室在哪里、合同写了什么，以及如何联系我们。</p>
+        <p>前期，我们更希望您先了解我们：我们是谁、办公室在哪里、合同写了什么、怎样联系我们。先有了解，才有后续——对您来说也更安心。我们的每一项承诺，都可以在付款之前核实。</p>
       </div>
       <div class="grid grid-2 trust-grid">
         <article class="card">
@@ -324,6 +339,8 @@
         </article>
       </div>
 
+      <div class="note note--neutral block-note"><span class="note-title">我们的承诺</span>如实说明录取、奖学金和签证取决于哪些因素，并尽力帮您做好准备。这些决定由大学和政府部门作出；我们的任务，是让您带着最充分的准备去面对。</div>
+
       <div data-render="cases" data-limit="3" data-quiet></div>
 
       <div class="seal-panel" id="seal">
@@ -351,27 +368,27 @@
       <div class="start-panel">
         <span class="eyebrow">问题 8/8 · 报名与付款</span>
         <h2 id="apply-title">如何报名、<wbr>签约和付款？</h2>
-        <p class="lead">您可以先填写简短的问卷，也可以直接联系顾问。只有在全部核对清楚、没有疑问之后，您才需要签署合同并付款。</p>
+        <p class="lead">您可以先填写简短的问卷，也可以直接联系顾问。等一切核对清楚、没有疑问，再进入合同和付款环节。</p>
         <div class="apply-grid">
           <article class="apply-card">
             <span class="value-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 4.5h6v2.5H9z"/><path d="m9 13 2 2 4-4.5"/></svg></span>
             <h3>问卷——只需两分钟</h3>
-            <p>八个问题，涉及成绩、语言和预算。问卷免费，也不附带任何义务：您会看到结果，再自己决定是否发送给顾问。</p>
+            <p>八个问题，涉及成绩、语言和预算。问卷免费，结果会立即呈现给您，是否发送给顾问由您决定。</p>
             <a class="btn btn-primary" href="quiz.html">填写问卷</a>
           </article>
           <article class="apply-card">
             <span class="value-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5h7"/></svg></span>
             <h3>与顾问交流</h3>
-            <p>您可以和孩子一起来聊。请讲讲孩子的情况——我们会给出切实可行的方案，不做空泛承诺。</p>
+            <p>您可以和孩子一起来聊。请讲讲孩子的情况——我们会提出真正适合孩子的具体方案。</p>
             <div data-render="contact-buttons" data-quiet><a class="btn btn-secondary" href="contact.html">联系顾问</a></div>
           </article>
         </div>
         <h3 class="apply-steps-title">具体流程</h3>
         <ol class="steps steps--row">
-          <li class="is-start"><h4>报名</h4><p>填写问卷（免费）或与顾问交谈。这一步不需要签署任何文件。</p><span class="step-tag">从问卷开始</span></li>
-          <li><h4>方案</h4><p>大学名单和费用测算。留出时间让您思考，并与家人商量。</p></li>
-          <li><h4>合同</h4><p>核对合同各方、收款方和退款条件——我们整理了签约前要问的十个合同问题。</p></li>
-          <li><h4>付款</h4><p>只付给合同中载明的法律主体，并且只使用合同中载明的收款信息。</p></li>
+          <li class="is-start"><h4>报名</h4><p>填写问卷（免费），或与顾问交谈——哪种方便就选哪种。签字要到后面的合同阶段才需要。</p><span class="step-tag">从问卷开始</span></li>
+          <li><h4>方案</h4><p>我们提供大学名单和费用测算，您有充足的时间考虑，并与家人商量。</p></li>
+          <li><h4>合同</h4><p>合同中写明各方、收款方和退款条件。十个合同问题能帮您从容核对。</p></li>
+          <li><h4>付款</h4><p>款项付给合同中载明的法律主体，收款信息以合同为准——每一笔付款都有据可查。</p></li>
           <li><h4>之后按阶段推进</h4><p>递交申请材料、录取、签证和抵达——一步一步来。</p></li>
         </ol>
         <div class="block-links block-links--center"><a class="link-arrow" href="process.html#sign-and-pay">报名、签约和付款详解</a><a class="link-arrow" href="for-parents.html#contract-check">签约前要问的十个合同问题</a><a class="link-arrow" href="fees.html#refunds">退款条件</a><a class="link-arrow" href="faq.html">家长常见问题</a></div>
@@ -434,7 +451,7 @@
         </ul>
       </nav>
       <p>本网站信息仅供参考。每个部分都注明了信息是已核实还是仍在核实中。只有签署的合同以及大学和政府部门的正式文件具有法律效力。</p>
-      <p>本网站不使用第三方统计或广告追踪工具。问卷不会自动发送。</p>
+      <p>本网站没有第三方统计或广告追踪工具。问卷只有在您决定发送时，才会交给顾问。</p>
       <p>© <span data-year>2026</span> · <span data-cfg="brand.name">来华留学</span></p>
     </div>
   </div>
