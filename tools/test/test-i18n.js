@@ -3,7 +3,7 @@
 // Запуск: node tools/test/server.js & node tools/test/test-i18n.js
 const { chromium } = require("playwright");
 const BASE = "http://localhost:8099/study-in-china/";
-const PAGES = ["index.html", "for-parents.html", "about.html", "process.html", "universities.html", "cities.html", "fees.html", "life-in-china.html", "faq.html", "quiz.html", "contact.html"];
+const PAGES = ["index.html", "why-china.html", "for-parents.html", "about.html", "process.html", "universities.html", "cities.html", "fees.html", "life-in-china.html", "faq.html", "quiz.html", "contact.html"];
 const LANGS = { en: { html: "en", og: "en_GB" }, zh: { html: "zh-Hans", og: "zh_CN" } };
 const VIEWPORTS = { mobile: { width: 375, height: 812 }, desktop: { width: 1280, height: 900 } };
 
@@ -69,10 +69,12 @@ async function leaks(page, rootSel) {
           ogImage: (document.querySelector('meta[property="og:image"]') || {}).content,
           hreflang: Array.from(document.querySelectorAll('link[rel="alternate"][hreflang]')).map((l) => l.hreflang + "=" + l.href),
           canonical: (document.querySelector('link[rel="canonical"]') || {}).href,
+          desc: (document.querySelector('meta[name="description"]') || {}).content || "",
           switcher: Array.from(document.querySelectorAll("[data-lang]")).map((a) => ({ l: a.getAttribute("data-lang"), href: a.href, cur: a.getAttribute("aria-current") })),
           imgs: Array.from(document.images).map((i) => ({ src: i.currentSrc || i.src, ok: i.complete && i.naturalWidth > 0, lazy: i.loading === "lazy" })),
           links: Array.from(document.querySelectorAll("a[href]")).map((a) => a.href).filter((h) => h.startsWith(location.origin))
         }));
+        if (head.desc.length > 180) problem(`${tag} description ${head.desc.length} chars (link previews are cut off; keep it under 180)`);
         ok(`${tag} html lang`, head.lang === L.html, head.lang);
         ok(`${tag} og:locale`, head.og === L.og, head.og);
         if (head.ogImage) ok(`${tag} og:image language card`, new RegExp("share-card-" + lang + "\\.png$").test(head.ogImage), head.ogImage);

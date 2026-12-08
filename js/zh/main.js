@@ -370,6 +370,7 @@
     var links = contactLinks();
     var wechat = get(CFG, "contacts.wechat");
     if (!links.length && !filled(wechat)) {
+      if (el.hasAttribute("data-quiet")) return; // на главной остаётся короткий текст из разметки
       el.innerHTML = '<div class="note note--neutral"><span class="note-title">联系方式将在确认后公布</span>' +
         "联系渠道（WhatsApp、Telegram、微信、电话）将在机构确认后列在这里。我们不公布未经核实的号码。</div>";
       return;
@@ -448,13 +449,15 @@
   };
 
   renderers["cases"] = function (el) {
-    var cases = (CFG.cases || []).filter(function (c) { return c && c.consent === true; });
+    var limit = parseInt(el.getAttribute("data-limit"), 10) || 99;
+    var cases = (CFG.cases || []).filter(function (c) { return c && c.consent === true; }).slice(0, limit);
     if (!cases.length) {
+      if (el.hasAttribute("data-quiet")) { el.hidden = true; return; } // на главной, пока историй нет, ничего не показываем: о согласии сказано в блоке «Университеты»
       el.innerHTML = '<div class="note note--neutral"><span class="note-title">学生故事尚未发布</span>' +
         "我们只发布真实的故事，并且必须取得学生（未成年学生须取得家长）的书面同意。在取得同意之前，这一栏会保持空白——我们不发布虚构的评价。</div>";
       return;
     }
-    el.innerHTML = '<div class="grid grid-2">' + cases.map(function (c) {
+    el.innerHTML = (el.hasAttribute("data-quiet") ? '<div class="block-sub"><h3>学生故事</h3><p>经学生和家长书面同意后发布。</p></div>' : "") + '<div class="grid grid-2">' + cases.map(function (c) {
       return '<article class="card"><h3>' + esc(c.title) + '</h3><p class="small muted">' + esc([c.year, c.country, c.program].filter(filled).join(" · ")) + "</p><p>" + esc(c.text) + "</p></article>";
     }).join("") + "</div>";
   };
@@ -470,6 +473,7 @@
       ["咨询语言", "consultation.languages"]
     ].filter(function (r) { return filled(get(CFG, r[1])); });
     if (!rows.length) {
+      if (el.hasAttribute("data-quiet")) return; // на главной остаётся короткий текст из разметки
       el.innerHTML = '<div class="note note--neutral"><span class="note-title">机构信息将在文件核实后显示在这里</span>' +
         "<p>" + statusBadge("CLIENT_INPUT") + "</p><p>法人主体、成立年份和办公地址，只有在附上证明文件后才会公布。" +
         '付款之前，请顾问出示这些文件——这是正常要求，对方应当坦然回应。<a href="about.html#entity">具体核实哪些内容</a></p></div>';
@@ -478,6 +482,17 @@
     el.innerHTML = '<dl class="kv">' + rows.map(function (r) {
       return "<div><dt>" + esc(r[0]) + "</dt><dd>" + cfgHtml(r[1]) + "</dd></div>";
     }).join("") + '</dl><p style="margin-top:14px"><a class="link-arrow" href="about.html#entity">全部机构信息及核实方法</a></p>';
+  };
+
+  /* --- Команда (config.js → about.team). Пусто — остаётся запасной текст из разметки --- */
+  renderers["team"] = function (el) {
+    var list = (get(CFG, "about.team") || []).filter(function (m) { return m && filled(m.name); });
+    if (!list.length) return;
+    el.innerHTML = '<ul class="team-list">' + list.map(function (m) {
+      var langs = Array.isArray(m.languages) ? m.languages.join(", ") : m.languages;
+      return "<li><strong>" + esc(m.name) + "</strong>" + (filled(m.role) ? "<span>" + esc(m.role) + "</span>" : "") +
+        (filled(langs) ? '<span class="muted">' + esc(langs) + "</span>" : "") + "</li>";
+    }).join("") + "</ul>";
   };
 
   /* --- Этапы истории организации (config.js → about.milestones). Пусто — блок не показывается --- */
@@ -1040,6 +1055,55 @@
     });
   }
 
+  /* ---------- Цифры из data.js ----------
+     В разметке стоит запасное значение (оно видно и без скрипта; тест сверяет его с data.js), скрипт подставляет актуальное. */
+  function initStats() {
+    var D = window.SITE_DATA;
+    if (!D) return;
+    var counts = {
+      universities: (D.universities || []).length,
+      cities: (D.cityOrder || []).length,
+      budget: (D.budgetItems || []).length,
+      faq: (D.faq || []).length,
+      scholarships: Object.keys(D.scholarshipTypes || {}).length,
+      refunds: (D.refundCases || []).length,
+      fields: Object.keys(D.fieldLabels || {}).length
+    };
+    $$("[data-stat]").forEach(function (el) {
+      var n = counts[el.getAttribute("data-stat")];
+      if (n) el.textContent = n;
+    });
+  }
+
+  /* ---------- Кнопка «Связаться с консультантом» ----------
+     Всегда под рукой, но не мешает первому экрану: появляется, когда человек прокрутил страницу.
+     Ведёт в первый подтверждённый канал связи (WhatsApp, Telegram, телефон, e-mail), а пока каналов нет — на страницу «Контакты». */
+  function initConsult() {
+    var bar = $(".consult-bar");
+    if (!bar) return;
+    var root = document.documentElement;
+    if (root.classList) root.classList.add("has-consult");
+    var link = $("[data-consult-link]", bar), list = contactLinks();
+    if (link && list.length) {
+      link.href = list[0].href;
+      link.textContent = list[0].label;
+      externalLinks(bar);
+    }
+    var ticking = false;
+    function update() {
+      ticking = false;
+      var y = window.pageYOffset || root.scrollTop || 0;
+      var show = y > Math.min(520, (window.innerHeight || 700) * .6);
+      if (bar.classList) bar.classList.toggle("is-shown", show);
+    }
+    window.addEventListener("scroll", function () {
+      if (ticking) return;
+      ticking = true;
+      (window.requestAnimationFrame || window.setTimeout)(update);
+    }, { passive: true });
+    update();
+  }
+
   /* ---------- Запуск ---------- */
   /* Каждая часть запускается отдельно: ошибка в одной (например, в старом браузере) не ломает остальные. */
   function safe(name, fn, arg) {
@@ -1051,7 +1115,7 @@
   /* Этим блокам достаточно config.js. Остальным нужен data.js: если он не загрузился,
      блок не строится и показывает запасной текст. */
   var CONFIG_ONLY = { "contact-buttons": 1, "company-table": 1, "services-list": 1, "proof-docs": 1, "cases": 1, "pickup-cities": 1, "service-fee": 1,
-    "profile-facts": 1, "milestones": 1, "address-check": 1, "channel-check": 1 };
+    "profile-facts": 1, "milestones": 1, "team": 1, "address-check": 1, "channel-check": 1 };
 
   /* Подсказка владельцу сайта: видна только при просмотре на своём компьютере (localhost или файл),
      если config.js или data.js не загрузились или в каком-то файле ошибка. Посетители её не видят. */
@@ -1139,6 +1203,8 @@
     $$('[lang|="zh"]').forEach(function (n) { n.setAttribute("translate", "no"); });
     /* Если блок не построился, его запасной текст остаётся — показываем его */
     $$("[data-render] > .js-fallback").forEach(function (n) { n.classList.add("is-shown"); });
+    safe("数字", initStats);
+    safe("联系按钮", initConsult);
     safe("清单", initChecklists);
     safe("打印", initPrint);
     safe("分享", initShare);
